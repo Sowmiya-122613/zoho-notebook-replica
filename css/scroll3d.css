@@ -267,6 +267,23 @@
 .txt-priv  { left: max(20px, calc(50vw - 630 * var(--u))); right: calc(50vw + 290 * var(--u)); top: calc(50% - 130 * var(--u)); }
 .txt-priv h3 { font-size: max(20px, calc(28 * var(--u))); line-height: 1.15; }
 .txt-priv p { margin-top: 10px; font-size: max(14px, calc(15 * var(--u))); line-height: 1.55; }
+/* glass cards: the story copy sits on frosted glass over the footage */
+.txt-imag .in, .spot .in, .txt-priv .in {
+  padding: max(14px, calc(20 * var(--u))) max(16px, calc(24 * var(--u)));
+  border-radius: max(16px, calc(22 * var(--u)));
+  background: linear-gradient(135deg, rgba(255, 255, 255, .56) 0%, rgba(255, 255, 255, .30) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%); backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, .62);
+  box-shadow: 0 12px 34px rgba(36, 44, 64, .18), inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(255, 255, 255, .18);
+}
+.txt-imag .in { display: inline-block; max-width: 100%; }
+
+/* where a card sits: a column (at-l / at-r) and a height (v0 / v1 / v2), picked at random by js/scroll3d.js */
+.spot.at-r { left: calc(50vw + 340 * var(--u)); right: max(20px, calc(50vw - 660 * var(--u))); }
+.txt-priv.at-r { left: calc(50vw + 290 * var(--u)); right: max(20px, calc(50vw - 630 * var(--u))); }
+.spot.v0, .txt-priv.v0 { top: max(118px, calc(50% - 300 * var(--u))); }
+.spot.v1, .txt-priv.v1 { top: calc(50% - 150 * var(--u)); }
+.spot.v2, .txt-priv.v2 { top: calc(50% + 20 * var(--u)); }
 .txt-final { left: 50%; top: calc(50% + 292 * var(--u)); width: min(calc(700 * var(--u)), 92vw); text-align: center; translate: -50% 0; }
 .txt-final .alt { margin-top: 14px; font-size: 14px; }
 
@@ -285,6 +302,8 @@
 /* narrow layouts put the copy at the bottom, over the table: a soft cream fade keeps it readable now that the footage is stronger */
 .is-mobile .s3d-stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none;
   background: linear-gradient(0deg, rgba(251, 243, 234, .74) 0%, rgba(251, 243, 234, .5) 55%, rgba(251, 243, 234, 0) 100%); }
+.is-mobile .txt-imag .in { display: block; }
+.is-mobile .txt-imag .in, .is-mobile .spot .in, .is-mobile .txt-priv .in { padding: 14px 16px; border-radius: 18px; }
 .is-mobile .txt-imag { text-align: left; }
 .is-mobile .txt-imag h2 { font-size: 26px; }
 .is-mobile .txt-imag p { font-size: 15px; margin: 10px 0 0; }
@@ -314,6 +333,7 @@
 .s3d-list .txt-imag p { margin-left: 0; }
 .s3d-list .s3d-spots { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 28px; }
 .s3d-list .spot { position: static; }
+.s3d-list .in { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; display: block; }
 .s3d-list .spot h3 { font-size: 22px; }
 .s3d-list .spot p { font-size: 15px; }
 

@@ -51,7 +51,7 @@
     ['whiteboards', 'Whiteboards', 'Brainstorm ideas and sketch your thoughts on the pages of Whiteboard. Share the boards and collaborate on your ideas with your colleagues.', 90, 92],
     ['clipper', 'Web Clipper', 'Use the Notebook Web Clipper to save articles and images from Chrome, Firefox, Safari, and Edge. Bookmark your favorite websites and read them later.', 101, 92],
     ['search', 'Search Smarter', 'Search across your business folders using just a keyword, even within documents and images. Quickly find content, no matter how it was saved: typed, spoken, or scanned.', 92, 92],
-    ['aimeeting', 'AI Meeting Notes', 'Notebook AI automatically transcribes your recordings and turns them into clear, structured notes you can actually use.', 118, 92],
+    ['aimeeting', 'AI Meeting Notes', 'Notebook AI automatically transcribes your recordings and turns them into clear, structured notes you can actually use.', 100, 78],
     ['ainotebook', 'Notebook AI', 'Enhance your writing with Notebook’s advanced AI assistant with meaningful suggestions, grammar insights, and content generation.', 102, 92]
   ];
   var GRID_X = [466, 634, 802, 970], GRID_Y = [304, 456, 608];   // where the icons stand on the open book
@@ -59,6 +59,36 @@
   var STAND = 46;          // icons tip up by this much (= the rig's tilt) so they face the viewer
   var PAGE_Z = 36;         // icons start just above the pages (block top is z 26) and the wire loops (top z 38)
   var BASE_Y = 56;         // the icon's pivot / shadow sits this far below the middle of its cell
+
+  /* where each text card sits: a random slot (left or right column, one of three heights) on every visit, never the
+     same slot twice in a row and never more than two in a row on one side. ?seed=7 repeats one layout. */
+  var seedM = /[?&]seed=(\d+)/.exec(location.search);
+  var rnd = (function () {
+    var a = seedM ? (+seedM[1] >>> 0) : ((Math.random() * 4294967296) >>> 0);
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  })();
+  var SLOTS = [['l', 0], ['l', 1], ['l', 2], ['r', 0], ['r', 1], ['r', 2]];
+  var CARD = [];
+  (function () {
+    var prev = null, run = 0;
+    FEATS.forEach(function () {
+      var pick, tries = 0;
+      do {
+        pick = SLOTS[(rnd() * SLOTS.length) | 0]; tries++;
+      } while (prev && tries < 40 && ((pick[0] === prev[0] && pick[1] === prev[1]) || (pick[0] === prev[0] && run >= 2)));
+      run = prev && pick[0] === prev[0] ? run + 1 : 1;
+      prev = pick; CARD.push(pick);
+    });
+  })();
+  var PRIV = SLOTS[(rnd() * SLOTS.length) | 0];          // the security card too
+  var privEl = $('#t-priv');
+  if (privEl) privEl.className += ' at-' + PRIV[0] + ' v' + PRIV[1];
+  var PDIR = PRIV[0] === 'l' ? 1 : -1;                  // slide-in direction: from the side it sits on
 
   var spotsEl = $('#spots');
   FEATS.forEach(function (f, i) {
@@ -94,7 +124,7 @@
     rig.appendChild(el);
 
     var sp = document.createElement('div');
-    sp.className = 'txt spot';
+    sp.className = 'txt spot at-' + CARD[i][0] + ' v' + CARD[i][1];
     sp.id = 'spot-' + key;
     var inner = document.createElement('div');
     inner.className = 'in';
@@ -215,12 +245,13 @@
     T(sid, 'ty', [[tin, 0], [tp, 12, 'o'], [ps, 12], [pe, dy, 'i']]);
 
     var spot = 'spot-' + key;
+    var dir = CARD[i][0] === 'l' ? 1 : -1;          // cards slide in from the side they sit on
     if (i < FEATS.length - 1) {
       T(spot, 'op', [[tin + .1, 0], [tin + .4, 1, 'o'], [tin + .65, 1], [tin + .9, 0]]);
-      T(spot, 'tx', [[tin + .1, -28], [tin + .4, 0, 'o'], [tin + .65, 0], [tin + .9, 20]]);
+      T(spot, 'tx', [[tin + .1, -28 * dir], [tin + .4, 0, 'o'], [tin + .65, 0], [tin + .9, 20 * dir]]);
     } else {
       T(spot, 'op', [[tin + .1, 0], [tin + .4, 1, 'o'], [14.2, 1], [14.6, 0]]);
-      T(spot, 'tx', [[tin + .1, -28], [tin + .4, 0, 'o'], [14.2, 0], [14.6, 20]]);
+      T(spot, 'tx', [[tin + .1, -28 * dir], [tin + .4, 0, 'o'], [14.2, 0], [14.6, 20 * dir]]);
     }
   });
 
@@ -237,7 +268,7 @@
   T('shield', 'sc', [[21.1, .4], [21.9, 1, 'b']]);
   T('shield', 'ty', [[21.1, 26], [21.8, 0, 'o']]);
   T('t-priv', 'op', [[21.1, 0], [21.7, 1, 'o']]);
-  T('t-priv', 'tx', [[21.1, -40], [21.7, 0, 'o']]);
+  T('t-priv', 'tx', [[21.1, -40 * PDIR], [21.7, 0, 'o']]);
   T('t-final', 'op', [[22.7, 0], [23.4, 1, 'o']]);
   T('t-final', 'ty', [[22.7, 30], [23.4, 0, 'o']]);
 
