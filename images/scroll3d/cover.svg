@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="335" height="440" viewBox="0 0 335 440">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B4E88"/><stop offset=".5" stop-color="#2B3C6E"/><stop offset="1" stop-color="#1F2C55"/></linearGradient>
+<radialGradient id="v" cx=".42" cy=".38" r=".85"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></radialGradient>
+<linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".07" stop-color="#fff" stop-opacity="0"/><stop offset=".93" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+<filter id="d" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 .04  0 0 0 .95 -.34"/></filter>
+<filter id="h" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="21"/><feColorMatrix type="matrix" values="0 0 0 0 .75  0 0 0 0 .82  0 0 0 0 1  0 0 0 .8 -.42"/></filter>
+</defs>
+<rect width="335" height="440" fill="url(#b)"/>
+<rect width="335" height="440" filter="url(#d)"/>
+<rect width="335" height="440" filter="url(#h)" opacity=".5"/>
+<rect width="335" height="440" fill="url(#v)"/>
+<rect width="335" height="440" fill="url(#l)"/>
+<rect x="16" y="16" width="303" height="408" rx="6" fill="none" stroke="#0E1735" stroke-opacity=".6" stroke-width="2.2"/>
+<rect x="17" y="17.4" width="303" height="408" rx="6" fill="none" stroke="#9DB0DD" stroke-opacity=".5" stroke-width="1.1"/>
+</svg>

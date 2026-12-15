@@ -1,19 +1,42 @@
 /* Zoho Notebook: scroll-linked 3D story.
-   Scroll position -> time on a 20.5 s timeline -> every element's pose.
-   The keyframes below are the ones authored in the Figma file
-   "Zoho Notebook - 3D scroll animation" (frame "Scroll Stage"), same times, values and easings.
-   Easing codes: 'o' = ease out, 'io' = ease in-out (default), 'l' = linear.
-   Debug: open scroll3d.html#t=12.5 to jump to a moment on the timeline. */
+   Scroll position -> time on a 23.7 s timeline -> every element's pose.
+   The page starts with the replica's real full-screen hero; this story is the pinned section right under it.
+   Story: a closed spiral notebook opens (the cover flexes as it swings), twelve
+   feature icons stand up and float above the pages (each with a shadow on the paper); they are pulled back
+   into the book with a swirl, the cover closes, and the book spins and turns into a phone that ends on the
+   logo and the security shield on its screen, the security copy, and the sign-up button.
+   Feel: scroll is smoothed with a critically damped spring (no stop-start), curves are sine / quart / back
+   easings, and the scene breathes and leans a little with the pointer.
+   Easing codes: 'o' = ease out (quart), 'i' = ease in (cubic), 'b' = ease out with a small overshoot,
+   'l' = linear, default = sine in-out.
+   Debug: open scroll3d.html#t=12.5 to jump to a moment on the timeline (counted from the start of the story). */
 (function () {
   'use strict';
 
-  var DUR = 20.5;          // seconds on the timeline
-  var VH_PER_SEC = 46;     // viewport-heights of scrolling per timeline second
+  var DUR = 23.7;          // seconds on the timeline
+  var VH_PER_SEC = 42;     // viewport-heights of scrolling per timeline second
   var $ = function (s) { return document.querySelector(s); };
-  var stage = $('#stage'), track = $('#track'), scene = $('#scene'), rig = $('#rig');
+  var stage = $('#stage'), track = $('#track'), rig = $('#rig');
   var root = document.documentElement;
   // reduced motion (or ?static=1, handy for checking that layout): no pinning, no scroll animation
   var reduce = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]static=1/.test(location.search);
+  var finePointer = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+  // looping background video: fades in once it is really playing; under reduced motion it stays on one still frame
+  (function () {
+    var bgEl = $('#bg'), vid = $('#bgVideo');
+    if (!bgEl || !vid) return;
+    var show = function () { bgEl.classList.add('on'); };
+    if (reduce) {
+      vid.removeAttribute('autoplay'); vid.removeAttribute('loop'); vid.pause();
+      var still = function () { try { vid.currentTime = 1.2; } catch (e) {} show(); };
+      if (vid.readyState >= 2) still(); else vid.addEventListener('loadeddata', still, { once: true });
+      return;
+    }
+    if (vid.readyState >= 3 && !vid.paused) show();
+    vid.addEventListener('playing', show, { once: true });
+    vid.addEventListener('loadeddata', function () { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { show(); }); }, { once: true });
+  })();
 
   /* ---------------- content: twelve features, with the page's own wording ---------------- */
   // key, caption/title, description, icon width, icon height (design px)
@@ -31,18 +54,32 @@
     ['aimeeting', 'AI Meeting Notes', 'Notebook AI automatically transcribes your recordings and turns them into clear, structured notes you can actually use.', 118, 92],
     ['ainotebook', 'Notebook AI', 'Enhance your writing with Notebook’s advanced AI assistant with meaningful suggestions, grammar insights, and content generation.', 102, 92]
   ];
-  var GRID_X = [466, 634, 802, 970], GRID_Y = [316, 456, 596];   // where the icons sit on the open book
-  var PH_X = [650, 721, 792], PH_Y = [320, 400, 480, 560];        // where they land on the phone
-  var TILT = [-4, 5, -3, 4, -5, 3, -4, 5, -3, 4, -5, 3];
+  var GRID_X = [466, 634, 802, 970], GRID_Y = [304, 456, 608];   // where the icons stand on the open book
+  var TILT = [-3, 4, -2, 3, -4, 2, -3, 4, -2, 3, -4, 2];
+  var STAND = 46;          // icons tip up by this much (= the rig's tilt) so they face the viewer
+  var PAGE_Z = 36;         // icons start just above the pages (block top is z 26) and the wire loops (top z 38)
+  var BASE_Y = 56;         // the icon's pivot / shadow sits this far below the middle of its cell
 
   var spotsEl = $('#spots');
   FEATS.forEach(function (f, i) {
     var key = f[0], w = f[3], h = f[4];
+    var cx = GRID_X[i % 4], cy = GRID_Y[(i / 4) | 0];
+
+    var sh = document.createElement('div');
+    sh.className = 'p ishadow';
+    sh.id = 'ish-' + key;
+    sh.style.left = (cx - 62) + 'px';
+    sh.style.top = (cy + BASE_Y - 17) + 'px';
+    rig.appendChild(sh);
+
     var el = document.createElement('div');
     el.className = 'p icon';
     el.id = 'icon-' + key;
-    el.style.left = (GRID_X[i % 4] - 75) + 'px';
-    el.style.top = (GRID_Y[(i / 4) | 0] - 46) + 'px';
+    el.style.left = (cx - 75) + 'px';
+    el.style.top = (cy - 46) + 'px';
+    el.style.setProperty('--i', i);
+    var bob = document.createElement('div');
+    bob.className = 'bob';
     var img = document.createElement('img');
     img.src = 'images/scroll3d/' + key + '.png';
     img.alt = '';
@@ -52,7 +89,8 @@
     var cap = document.createElement('b');
     cap.id = 'cap-' + key;
     cap.textContent = f[1];
-    el.appendChild(img); el.appendChild(cap);
+    bob.appendChild(img); bob.appendChild(cap);
+    el.appendChild(bob);
     rig.appendChild(el);
 
     var sp = document.createElement('div');
@@ -66,90 +104,155 @@
     spotsEl.appendChild(sp);
   });
 
+
+  /* ---------------- spiral binding: real 3D wire loops ----------------
+     Each ring is a circle in the plane across the spine (x-z), built from short strips; every strip is two crossed
+     planes (a cross-shaped section) with a lit gradient, so it reads as a round wire from any side. The loop is
+     centred inside the page block, so its upper arc rises out of the pages and the rest is buried in the paper. */
+  (function () {
+    var coils = document.getElementById('coils');
+    if (!coils) return;
+    var RR = 22, ZC = 16;
+    for (var k = 0; k < 11; k++) {
+      var ring = document.createElement('div');
+      ring.className = 'ring';
+      ring.style.top = (270 + 36 * k) + 'px';
+      for (var th = -20; th <= 260; th += 20) {
+        var a = th * Math.PI / 180;
+        var x = RR * Math.cos(a), z = ZC + RR * Math.sin(a);
+        var onCover = Math.cos(a) > .08;               // the half that sits under the cover while it is closed
+        for (var pl = 0; pl < 2; pl++) {
+          var w = document.createElement('i');
+          w.className = 'w' + (onCover ? ' wr' : '');
+          w.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,' + z.toFixed(2) + 'px) rotateY(' + (90 - th) + 'deg)' + (pl ? ' rotateX(90deg)' : '');
+          ring.appendChild(w);
+        }
+      }
+      coils.appendChild(ring);
+    }
+  })();
+
   /* ---------------- timeline ---------------- */
   var TR = {};   // id -> { prop: [[time, value, ease], ...] }
   function T(id, prop, kf) { (TR[id] = TR[id] || {})[prop] = kf; }
-  // props: op opacity, tx/ty translate (design px), z translateZ, rx/ry/rz 3D rotation (deg),
+  // props: op opacity, tx/ty translate (design px), z translateZ, rx/ry 3D rotation (deg),
   //        rot flat rotation (deg, counter-clockwise), sc uniform scale
+  var STEP = { parts: 1, phone: 1, lb1: 1, flw: 1 };   // on/off only (these keep their 3D, so they cannot be faded)
 
-  // camera: the whole rig tilts like a table seen from above, then flattens to face the viewer
-  T('rig', 'rx', [[.8, 58], [3, 46], [14.6, 46], [16.8, 0]]);
-  T('rig', 'rz', [[.8, -28], [3, 0]]);
-  // the cover swings open around the spine
-  T('hinge', 'ry', [[.8, 0], [2.6, -180]]);
+  // key moments
+  var OPEN0 = .8, OPEN1 = 2.8;                         // the cover swings open
+  var PULL0 = 15.0, PULL_STEP = .07, PULL_LEN = 1.0;   // icons are pulled into the gutter, one after another
+  var CLOSE0 = 16.2, CLOSE1 = 17.6;                    // the cover swings shut
+  var PAN0 = 16.4, PAN1 = 18.0;                        // closed book slides to the middle, camera flattens
+  var SPIN0 = 18.0, SPIN1 = 19.9;                      // the book spins a full turn
+  var SWAP = SPIN0 + (SPIN1 - SPIN0) / 3;              // ...and when it is edge-on (-90 deg) the book becomes the phone
+  var PAN_X = -167.5;                                  // closed book centre (887.5) -> screen centre (720)
+
+  // camera: the rig tilts like a table seen from above, then flattens to face the viewer
+  T('rig', 'rx', [[OPEN0, 58], [3.2, 46], [PAN0, 46], [PAN1, 0]]);
+  T('rig', 'rz', [[OPEN0, -28], [3.2, 0]]);
+  // the cover swings open around the spine, and later closes again; its outer strips lag / lead a little so it flexes
+  T('hinge', 'ry', [[OPEN0, 0], [OPEN1, -173.5], [CLOSE0, -173.5], [CLOSE1, 0]]);
+  T('hinge', 'z',  [[OPEN0, 28.5], [OPEN1, 5.05], [CLOSE0, 5.05], [CLOSE1, 28.5]]);
+  T('seg2', 'ry', [[OPEN0, 0], [OPEN0 + .7, -6], [OPEN0 + 1.3, -4], [OPEN1, -3.5], [CLOSE0, -3.5], [CLOSE0 + .6, 5], [CLOSE0 + 1.1, 3], [CLOSE1, 0]]);
+  T('seg3', 'ry', [[OPEN0, 0], [OPEN0 + .7, -9], [OPEN0 + 1.3, -6], [OPEN1, -2.5], [CLOSE0, -2.5], [CLOSE0 + .6, 7], [CLOSE0 + 1.1, 4], [CLOSE1, 0]]);
+  // the cover's shadow passes over the right-hand page as it lifts / lands
+  T('pageShade', 'op', [[OPEN0, 0], [1.6, .5], [OPEN1, 0], [CLOSE0 - .1, 0], [CLOSE0 + .7, .5], [CLOSE1, 0]]);
+  // the book group: slides to the middle, lifts, tips a little and spins
+  T('book', 'tx', [[PAN0, 0], [PAN1, PAN_X]]);
+  T('book', 'ry', [[SPIN0, 0], [SPIN1, -360]]);
+  T('book', 'rx', [[SPIN0, 0], [SPIN0 + .95, -9], [SPIN1, 0]]);
+  T('book', 'z',  [[SPIN0, 0], [SPIN0 + .95, 120], [SPIN1, 0]]);
+  T('shadowR', 'tx', [[PAN0, 0], [PAN1, PAN_X]]);
+  T('shadowR', 'op', [[SPIN0, 1], [SPIN0 + .5, 0]]);
+  // the phone floats: a soft flat shadow under it once it has turned into the phone
+  T('phoneShadow', 'tx', [[PAN0, 0], [PAN1, PAN_X]]);
+  T('phoneShadow', 'op', [[SWAP + .2, 0], [SPIN1, 1]]);
+  T('phoneShadow', 'sc', [[SWAP + .2, .5], [SPIN1, 1, 'o']]);
+  T('shadowL', 'op', [[1.7, 0], [1.95, 1, 'l'], [16.85, 1], [17.15, 0]]);
   // phones only: pan + zoom so the closed book sits in the middle of a narrow screen
-  var M_PAN = [[.8, -118], [3, 0]];
-  var M_ZOOM = [[.8, .74], [3, 1]];
+  var M_PAN = [[OPEN0, -118], [3.2, 0]];
+  var M_ZOOM = [[OPEN0, .74], [3.2, 1]];
 
-  var BOOK_OUT = [[15, 1], [16.2, 0]];
-  ['shadow', 'backCover', 'page1', 'page2', 'page3', 'page4', 'bookmark', 'coverFront', 'coverBorder', 'coverInside']
-    .forEach(function (id) { T(id, 'op', BOOK_OUT); });
-  ['leftBack', 'leftPage1', 'leftPage2', 'leftPage3']
-    .forEach(function (id) { T(id, 'op', [[1.7, 0], [1.95, 1, 'l'], [15, 1], [16.2, 0]]); });
+  // the book's parts stay until the swap; the phone takes over at the same instant
+  T('parts', 'op', [[SWAP, 1], [SWAP + .01, 0]]);
+  T('phone', 'op', [[SWAP, 0], [SWAP + .01, 1]]);
 
-  // colour burst out of the spine
-  T('splash', 'op', [[3.3, 0], [3.8, 1, 'o'], [5.2, 1], [6.8, 0]]);
-  T('splash', 'sc', [[3.3, .55], [4.2, 1, 'o']]);
+  // a page turns as the cover finishes opening: it lifts off the right-hand page, its outer edge lags behind (curl), and it
+  // lands on the left page. It starts and ends looking exactly like the pages under it, so it appears and disappears unseen.
+  T('flw', 'op', [[2.45, 0], [2.46, 1], [CLOSE0 - .2, 1], [CLOSE0 - .19, 0]]);
+  T('flip', 'ry', [[2.5, -6.5], [3.6, -173.5]]);
+  T('flip2', 'ry', [[2.5, 3.5], [2.95, 18], [3.3, 13], [3.6, -3.5]]);
+  T('flip3', 'ry', [[2.5, 2.5], [2.95, 13], [3.3, 9], [3.6, -2.5]]);
+  // the left-hand pages appear as the cover opens and tuck away as it closes
+  ['leftBack', 'edgeLBb', 'edgeLBl', 'lb1', 'edgeBL', 'edgeBLl']
+    .forEach(function (id) { T(id, 'op', [[1.7, 0], [1.95, 1, 'l'], [16.85, 1], [17.15, 0]]); });
 
-  // twelve icons rise one by one, each with its own caption + description, then fly into the phone
+  // twelve icons: each pops up and stands on the page one by one (with its caption, description and a
+  // shadow on the page), floats there, then is pulled into the gutter with a swirl as the book closes
   FEATS.forEach(function (f, i) {
-    var key = f[0], id = 'icon-' + key, tin = 3.7 + .9 * i, tp = tin + .6;
-    var dx = PH_X[i % 3] - GRID_X[i % 4];
-    var dy = PH_Y[(i / 3) | 0] - GRID_Y[(i / 4) | 0] - 7;
-    T(id, 'op',  [[tin, 0], [tin + .35, 1, 'o'], [16.8, 1], [17.2, 0]]);
-    T(id, 'z',   [[tin, 20], [tp, 95, 'o'], [15.2, 95], [16.6, 30]]);
-    T(id, 'sc',  [[tin, .6], [tp, 1, 'o'], [15.2, 1], [16.6, .5]]);
-    T(id, 'rot', [[tin, TILT[i] * 3], [tp, TILT[i], 'o'], [15.2, TILT[i]], [16.6, 0]]);
-    T(id, 'ty',  [[tin, 24], [tp, 0, 'o'], [15.2, 0], [16.6, dy]]);
-    T(id, 'tx',  [[tin, 0], [15.2, 0], [16.6, dx]]);
-    T('cap-' + key, 'op', [[tin + .3, 0], [tin + .6, 1, 'o'], [14.6, 1], [15, 0]]);
-    var sid = 'spot-' + key;
+    var key = f[0], id = 'icon-' + key, sid = 'ish-' + key;
+    var cx = GRID_X[i % 4], cy = GRID_Y[(i / 4) | 0];
+    var tin = 3.7 + .9 * i, tp = tin + .75;
+    var ps = PULL0 + PULL_STEP * i, pe = ps + PULL_LEN;
+    var lift = 62 + 14 * (i % 3);                     // how high it floats above the page
+    var dx = 720 - cx, dy = 450 - cy - BASE_Y;        // gutter, middle of the book
+    var tilt = TILT[i];
+
+    T(id, 'op',  [[tin, 0], [tin + .3, 1, 'o'], [pe - .35, 1], [pe, 0, 'l']]);
+    T(id, 'z',   [[tin, PAGE_Z], [tp, PAGE_Z + lift, 'b'], [ps, PAGE_Z + lift], [pe, PAGE_Z, 'i']]);
+    T(id, 'rx',  [[tin, 0], [tp, -STAND, 'b'], [ps, -STAND], [pe, -10, 'i']]);
+    T(id, 'sc',  [[tin, .45], [tp, .9, 'b'], [ps, .9], [pe, .2, 'i']]);
+    T(id, 'rot', [[tin, tilt * 3], [tp, tilt, 'o'], [ps, tilt], [pe, tilt + 150, 'i']]);
+    T(id, 'ty',  [[tin, 24], [tp, 0, 'o'], [ps, 0], [pe, dy, 'i']]);
+    T(id, 'tx',  [[tin, 0], [ps, 0], [pe, dx, 'i']]);
+    T('cap-' + key, 'op', [[tin + .3, 0], [tin + .6, 1, 'o'], [ps - .25, 1], [ps, 0]]);
+
+    // ground shadow: grows and drifts as the icon rises, shrinks as it sinks back
+    T(sid, 'op', [[tin + .1, 0], [tp, 1, 'o'], [pe - .45, 1], [pe - .1, 0]]);
+    T(sid, 'sc', [[tin, .45], [tp, 1, 'o'], [ps, 1], [pe, .3, 'i']]);
+    T(sid, 'tx', [[tin, 0], [tp, 14, 'o'], [ps, 14], [pe, dx, 'i']]);
+    T(sid, 'ty', [[tin, 0], [tp, 12, 'o'], [ps, 12], [pe, dy, 'i']]);
+
+    var spot = 'spot-' + key;
     if (i < FEATS.length - 1) {
-      T(sid, 'op', [[tin + .1, 0], [tin + .4, 1, 'o'], [tin + .65, 1], [tin + .9, 0]]);
-      T(sid, 'tx', [[tin + .1, -28], [tin + .4, 0, 'o'], [tin + .65, 0], [tin + .9, 20]]);
+      T(spot, 'op', [[tin + .1, 0], [tin + .4, 1, 'o'], [tin + .65, 1], [tin + .9, 0]]);
+      T(spot, 'tx', [[tin + .1, -28], [tin + .4, 0, 'o'], [tin + .65, 0], [tin + .9, 20]]);
     } else {
-      T(sid, 'op', [[tin + .1, 0], [tin + .4, 1, 'o'], [14.2, 1], [14.6, 0]]);
-      T(sid, 'tx', [[tin + .1, -28], [tin + .4, 0, 'o'], [14.2, 0], [14.6, 20]]);
+      T(spot, 'op', [[tin + .1, 0], [tin + .4, 1, 'o'], [14.2, 1], [14.6, 0]]);
+      T(spot, 'tx', [[tin + .1, -28], [tin + .4, 0, 'o'], [14.2, 0], [14.6, 20]]);
     }
   });
 
-  // phone, logo, badges
-  T('phone', 'op', [[15.2, 0], [16.1, 1, 'o']]);
-  T('phone', 'sc', [[15.2, .85], [16.4, 1, 'o']]);
-  T('phone', 'z',  [[15.2, -40], [16.4, 0, 'o']]);
-  T('logo', 'op', [[17, 0], [17.4, 1, 'o']]);
-  T('logo', 'sc', [[17, .6], [17.8, 1, 'o']]);
-  T('lock', 'op', [[17.8, 0], [18.3, 1, 'o']]);
-  T('lock', 'tx', [[17.8, 70], [18.5, 0, 'o']]);
-  T('lock', 'z',  [[17.8, 10], [18.5, 70, 'o']]);
-  T('collabBadge', 'op', [[17.9, 0], [18.4, 1, 'o']]);
-  T('collabBadge', 'tx', [[17.9, -70], [18.6, 0, 'o']]);
-  T('collabBadge', 'z',  [[17.9, 10], [18.6, 70, 'o']]);
+  // on the phone: the logo pops in once it has stopped spinning, then the copy follows
+  T('logo', 'op', [[19.7, 0], [20.2, 1, 'o']]);
+  T('logo', 'sc', [[19.7, .6], [20.4, 1, 'b']]);
 
   // text (only the inner element is animated; the wrapper's position comes from CSS)
-  T('t-hero', 'op', [[.5, 1], [1.3, 0]]);
-  T('t-hero', 'tx', [[.5, 0], [1.3, -80]]);
-  T('t-imag', 'op', [[2.2, 0], [2.9, 1, 'o'], [3.4, 1], [3.8, 0], [14.7, 0], [15.3, 1, 'o'], [16, 1], [16.5, 0]]);
-  T('t-imag', 'ty', [[2.2, 24], [2.9, 0, 'o'], [3.4, 0], [3.8, -24], [14.7, 24], [15.3, 0, 'o'], [16, 0], [16.5, -24]]);
-  T('t-priv', 'op', [[18, 0], [18.6, 1, 'o']]);
-  T('t-priv', 'tx', [[18, -40], [18.6, 0, 'o']]);
-  T('t-collab', 'op', [[18.1, 0], [18.7, 1, 'o']]);
-  T('t-collab', 'tx', [[18.1, 40], [18.7, 0, 'o']]);
-  T('t-final', 'op', [[19, 0], [19.7, 1, 'o']]);
-  T('t-final', 'ty', [[19, 30], [19.7, 0, 'o']]);
+  T('t-imag', 'op', [[2.2, 0], [2.9, 1, 'o'], [3.4, 1], [3.8, 0], [14.6, 0], [15.1, 1, 'o'], [16.3, 1], [16.8, 0]]);
+  T('t-imag', 'ty', [[2.2, 24], [2.9, 0, 'o'], [3.4, 0], [3.8, -24], [14.6, 24], [15.1, 0, 'o'], [16.3, 0], [16.8, -24]]);
+  // next scroll step, security: once the logo has settled it slides down and the shield pops in above it, on the phone screen
+  T('logo', 'ty', [[21.0, 0], [21.8, 54, 'o']]);
+  T('shield', 'op', [[21.1, 0], [21.6, 1, 'o']]);
+  T('shield', 'sc', [[21.1, .4], [21.9, 1, 'b']]);
+  T('shield', 'ty', [[21.1, 26], [21.8, 0, 'o']]);
+  T('t-priv', 'op', [[21.1, 0], [21.7, 1, 'o']]);
+  T('t-priv', 'tx', [[21.1, -40], [21.7, 0, 'o']]);
+  T('t-final', 'op', [[22.7, 0], [23.4, 1, 'o']]);
+  T('t-final', 'ty', [[22.7, 30], [23.4, 0, 'o']]);
 
-  // resting pose of the parts that are not animated in z
-  var BASE = {
-    shadow: { z: -2 }, page1: { z: 3 }, page2: { z: 6 }, page3: { z: 9 }, page4: { z: 12 },
-    leftPage1: { z: 3 }, leftPage2: { z: 6 }, leftPage3: { z: 9 }, bookmark: { z: 10 },
-    hinge: { z: 18 }, splash: { z: 6, rx: -46 }, logo: { z: 4 }
-  };
+  // resting height of the page on top of the block, and of the cover's shadow on it (the rest is in the CSS)
+  var BASE = { shadowR: { z: -2 }, shadowL: { z: -2 }, pageShade: { z: 26.6 } };
+  FEATS.forEach(function (f) { BASE['ish-' + f[0]] = { z: 27 }; });
 
   /* ---------------- sampling ---------------- */
   function ease(e, u) {
-    if (e === 'o') { var k = 1 - u; return 1 - k * k * k; }
+    var k;
+    if (e === 'o') { k = 1 - u; return 1 - k * k * k * k; }
+    if (e === 'i') return u * u * u;
+    if (e === 'b') { k = u - 1; return 1 + 2.25 * k * k * k + 1.25 * k * k; }
     if (e === 'l') return u;
-    return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    return .5 - .5 * Math.cos(Math.PI * u);
   }
   function sample(kf, t) {
     if (t <= kf[0][0]) return kf[0][1];
@@ -162,6 +265,7 @@
     return kf[kf.length - 1][1];
   }
   function get(id, prop, t, dflt) { var tr = TR[id]; return tr && tr[prop] ? sample(tr[prop], t) : dflt; }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
   /* ---------------- elements ---------------- */
   var SCENE_IDS = [];
@@ -171,36 +275,62 @@
     var el = document.getElementById(id);
     if (el) { items[id] = el; SCENE_IDS.push(id); }
   });
-  var textIds = ['t-hero', 't-imag', 't-priv', 't-collab', 't-final'].concat(FEATS.map(function (f) { return 'spot-' + f[0]; }));
+  var textIds = ['t-imag', 't-priv', 't-final'].concat(FEATS.map(function (f) { return 'spot-' + f[0]; }));
   var texts = {};
   textIds.forEach(function (id) { var w = document.getElementById(id); texts[id] = { wrap: w, inn: w.querySelector('.in') }; });
-  var hint = $('#hint'), bar = $('#bar');
+  var hint = $('#hint'), coilsEl = $('#coils'), phoneEl = $('#phone'), partsEl = $('#parts');
 
-  var ku = 1;   // text travel scales a little with the scene
-  var shown = {};
+  var ku = 1;               // text travel scales a little with the scene
+  var shown = {}, lastT = {}, lastO = {};
+  var lastR = -1, lastGx = '', lastOpen = -1;
+  var px = 0, py = 0, pxs = 0, pys = 0;   // pointer (-1..1), raw and smoothed
+  var ambient = !reduce;
 
-  function render(t) {
-    // camera (on phones the closed book is re-centred and a little smaller until it has opened)
+  function render(t, now) {
+    // camera: the timeline pose, plus a slow breathing and a lean toward the pointer
+    var rx = get('rig', 'rx', t, 0), rz = get('rig', 'rz', t, 0), ry = 0;
+    if (ambient) {
+      rx += -pys * 2.4 + Math.sin(now / 1500) * .45;
+      rz += Math.sin(now / 1900) * .4;
+      ry = pxs * 3.2;
+    }
     var pre = mobile ? 'translateX(' + sample(M_PAN, t).toFixed(1) + 'px) scale3d(' + sample(M_ZOOM, t).toFixed(4) + ',' + sample(M_ZOOM, t).toFixed(4) + ',1) ' : '';
-    rig.style.transform = pre + 'rotateX(' + get('rig', 'rx', t, 0).toFixed(3) + 'deg) rotateZ(' + get('rig', 'rz', t, 0).toFixed(3) + 'deg)';
+    rig.style.transform = pre + 'rotateX(' + rx.toFixed(3) + 'deg) rotateZ(' + rz.toFixed(3) + 'deg)' + (ry ? ' rotateY(' + ry.toFixed(3) + 'deg)' : '');
+
     for (var n = 0; n < SCENE_IDS.length; n++) {
       var id = SCENE_IDS[n], el = items[id], b = BASE[id] || {};
       var op = get(id, 'op', t, 1);
-      var vis = op > .004;
-      if (shown[id] !== vis) { el.style.visibility = vis ? 'visible' : 'hidden'; shown[id] = vis; }
+      var vis = STEP[id] ? op > .5 : op > .004;
+      if (shown[id] !== vis) { el.style.visibility = vis ? '' : 'hidden'; shown[id] = vis; }
       if (!vis) continue;
-      el.style.opacity = op >= .999 ? '' : op.toFixed(3);
+      if (!STEP[id]) {
+        var os = op >= .999 ? '' : op.toFixed(3);
+        if (lastO[id] !== os) { el.style.opacity = os; lastO[id] = os; }
+      }
       var tx = get(id, 'tx', t, 0), ty = get(id, 'ty', t, 0), z = get(id, 'z', t, b.z || 0);
-      var rx = get(id, 'rx', t, b.rx || 0), ry = get(id, 'ry', t, 0);
+      var rX = get(id, 'rx', t, b.rx || 0), rY = get(id, 'ry', t, 0);
       var rot = get(id, 'rot', t, 0), sc = get(id, 'sc', t, 1);
       var s = '';
       if (tx || ty || z) s += 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,' + z.toFixed(2) + 'px) ';
-      if (rx) s += 'rotateX(' + rx.toFixed(3) + 'deg) ';
-      if (ry) s += 'rotateY(' + ry.toFixed(3) + 'deg) ';
+      if (rX) s += 'rotateX(' + rX.toFixed(3) + 'deg) ';
+      if (rY) s += 'rotateY(' + rY.toFixed(3) + 'deg) ';
       if (rot) s += 'rotate(' + (-rot).toFixed(3) + 'deg) ';
       if (sc !== 1) s += 'scale(' + sc.toFixed(4) + ')';
-      el.style.transform = s;
+      if (lastT[id] !== s) { el.style.transform = s; lastT[id] = s; }
     }
+
+    // the right half of each ring hides under the cover while the book is closed
+    var hy = get('hinge', 'ry', t, 0);
+    var r = clamp01((-hy - 78) / 24);
+    if (r !== lastR) { coilsEl.style.setProperty('--r', r.toFixed(3)); lastR = r; }
+    // the pages spring up into a valley at the spine as the cover rises past vertical, and flatten under it when it closes
+    var ou = clamp01((-hy - 60) / 90), o = ou * ou * (3 - 2 * ou);
+    if (Math.abs(o - lastOpen) > .0005) { partsEl.style.setProperty('--o', o.toFixed(4)); lastOpen = o; }
+    // glass reflection on the phone slides as it turns and as the pointer moves
+    var a = ((get('book', 'ry', t, 0) % 360) + 360) % 360;
+    var gx = (25 + 70 * Math.sin(a * Math.PI / 180) + pxs * 14).toFixed(1) + '%';
+    if (gx !== lastGx) { phoneEl.style.setProperty('--gx', gx); lastGx = gx; }
+
     for (var k = 0; k < textIds.length; k++) {
       var tid = textIds[k], tx2 = texts[tid];
       if (!tx2 || tx2.static) continue;
@@ -228,9 +358,14 @@
     stage.style.setProperty('--u', sc.toFixed(4) + 'px');
     stage.style.setProperty('--sy', sy.toFixed(1) + 'px');
     ku = Math.max(.6, sc);
+    // real header height (hero fills the rest of the first screen) and the fixed bottom bar the mobile menu adds
+    var hdrEl = document.querySelector('header'), ctaEl = document.querySelector('.z-bottom-cta-menu');
+    root.style.setProperty('--s3d-hdr', (hdrEl ? hdrEl.getBoundingClientRect().height : 0).toFixed(1) + 'px');
+    stage.style.setProperty('--cta', (ctaEl ? ctaEl.getBoundingClientRect().height : 0).toFixed(0) + 'px');
     if (!reduce) track.style.height = Math.round(vh + DUR * VH_PER_SEC * vh / 100) + 'px';
   }
 
+  function trackTop() { return track.getBoundingClientRect().top + window.pageYOffset; }   // page offset of the story (below the hero)
   function progress() {
     var max = track.offsetHeight - vh;
     if (max <= 0) return 0;
@@ -238,34 +373,44 @@
     return p < 0 ? 0 : p > 1 ? 1 : p;
   }
 
-  /* ---------------- loop ---------------- */
-  var cur = 0, target = 0, raf = 0, last = -1;
-  function frame() {
+  /* ---------------- loop: scroll drives a critically damped spring, so motion eases in and out ---------------- */
+  var cur = 0, target = 0, vel = 0, raf = 0, lastNow = 0, onScreen = true;
+  var OMEGA = 10.5;   // spring stiffness: about 0.45 s to settle
+  function loop(now) {
+    raf = 0;
+    var dt = lastNow ? Math.min(.05, (now - lastNow) / 1000) : 1 / 60;
+    lastNow = now;
     var d = target - cur;
-    cur = Math.abs(d) < .0006 ? target : cur + d * .16;
-    if (cur !== last) { render(cur); last = cur; }
-    raf = cur !== target ? requestAnimationFrame(frame) : 0;
+    vel += (OMEGA * OMEGA * d - 2 * OMEGA * vel) * dt;
+    cur += vel * dt;
+    if (Math.abs(target - cur) < .0007 && Math.abs(vel) < .004) { cur = target; vel = 0; }
+    var f = Math.min(1, dt * 3.5);
+    pxs += (px - pxs) * f; pys += (py - pys) * f;
+    render(cur, now);
+    if (onScreen && !document.hidden) raf = requestAnimationFrame(loop); else lastNow = 0;
   }
+  function kick() { if (!raf) { lastNow = 0; raf = requestAnimationFrame(loop); } }
+  var bootUntil = performance.now() + 2000;   // just after load the browser restores / jumps the scroll: take it as is, no spring
   function onScroll() {
-    var p = progress();
-    target = p * DUR;
-    bar.style.width = (p * 100).toFixed(2) + '%';
-    if (!raf) raf = requestAnimationFrame(frame);
+    target = progress() * DUR;
+    if (!onScreen || performance.now() < bootUntil) { cur = target; vel = 0; }
+    kick();
   }
 
   /* ---------------- start ---------------- */
+  var FINAL_T = DUR - .1;
   if (reduce) {
     // no pinning or scene motion: the copy becomes a normal page, the scene shows its final state
     root.classList.add('s3d-static');
     var list = document.createElement('section');
     list.className = 's3d-list';
-    ['t-hero', 't-imag'].forEach(function (id) { list.appendChild(texts[id].wrap); texts[id].static = true; });
+    ['t-imag'].forEach(function (id) { list.appendChild(texts[id].wrap); texts[id].static = true; });
     list.appendChild(spotsEl);
     FEATS.forEach(function (f) { texts['spot-' + f[0]].static = true; });
     track.parentNode.insertBefore(list, track);
     layout();
-    render(19.8);
-    window.addEventListener('resize', function () { layout(); render(19.8); });
+    render(FINAL_T, 0);
+    window.addEventListener('resize', function () { layout(); render(FINAL_T, 0); });
     return;
   }
 
@@ -273,20 +418,36 @@
   var m = /[#&]t=([\d.]+)/.exec(location.hash);
   if (m) {
     var tt = Math.min(DUR, Math.max(0, parseFloat(m[1])));
-    var jump = function () { window.scrollTo(0, Math.round((track.offsetHeight - vh) * tt / DUR)); };
+    var jump = function () { window.scrollTo(0, Math.round(trackTop() + (track.offsetHeight - vh) * tt / DUR)); };
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     jump();
-    window.addEventListener('load', function () { jump(); onScroll(); cur = target; render(cur); last = cur; });
+    window.addEventListener('load', function () { jump(); target = progress() * DUR; cur = target; vel = 0; render(cur, performance.now()); kick(); });
   }
-  onScroll();
-  cur = target; render(cur); last = cur;
+  target = progress() * DUR;
+  cur = target;
+  render(cur, performance.now());
   window.addEventListener('scroll', onScroll, { passive: true });
+  if (finePointer) {
+    window.addEventListener('pointermove', function (e) {
+      px = (e.clientX / (vw || 1) - .5) * 2;
+      py = (e.clientY / (vh || 1) - .5) * 2;
+    }, { passive: true });
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      onScreen = es[0].isIntersecting;
+      if (onScreen) kick();
+    }).observe(stage);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });
   window.addEventListener('resize', function () {
-    // keep the same moment of the story when the window changes size
+    // keep the same moment of the story when the window changes size, once the story is pinned
     // (small height changes are the mobile address bar showing/hiding: leave the scroll alone)
+    var pinned = track.getBoundingClientRect().top <= 0;
     var p = progress(), dW = Math.abs(root.clientWidth - vw), dH = Math.abs(window.innerHeight - vh);
     layout();
-    if (dW > 0 || dH > 120) window.scrollTo(0, Math.round(p * (track.offsetHeight - vh)));
-    onScroll(); cur = target; render(cur); last = cur;
+    if (pinned && (dW > 0 || dH > 120)) window.scrollTo(0, Math.round(trackTop() + p * (track.offsetHeight - vh)));
+    target = progress() * DUR; cur = target; vel = 0; render(cur, performance.now()); kick();
   });
+  kick();
 })();
