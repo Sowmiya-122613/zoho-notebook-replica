@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF3EA">
+<title>Zoho Notebook: scroll to open the book</title>
+<link rel="icon" href="images/favicon.ico">
+<link rel="stylesheet" href="css/puvi-4.5.css">
+<link rel="stylesheet" href="css/scroll3d.css">
+</head>
+<body>
+
+<header class="s3d-head">
+  <a class="s3d-brand" href="index.html" aria-label="Zoho Notebook, full website">
+    <img src="images/productlogos/notebook.svg" alt="Zoho Notebook" height="34">
+  </a>
+  <nav class="s3d-nav" aria-label="Page">
+    <a class="s3d-navlink" href="index.html">Full website</a>
+    <a class="s3d-btn s3d-btn--sm" href="https://www.zoho.com/notebook/signup.html">Sign up for free</a>
+  </nav>
+</header>
+
+<main class="s3d-track" id="track">
+  <section class="s3d-stage" id="stage" aria-label="Zoho Notebook: a scroll story">
+
+    <!-- 3D scene: a book that opens, twelve feature icons that rise out of it, then a phone -->
+    <div class="s3d-scene" id="scene" aria-hidden="true">
+      <div class="rig" id="rig">
+        <div class="p shadow" id="shadow"></div>
+        <div class="p leftBack" id="leftBack"></div>
+        <div class="p backCover" id="backCover"></div>
+        <div class="p page" id="leftPage1" style="--c:#efd3a2;left:389px"></div>
+        <div class="p page" id="leftPage2" style="--c:#f3daaf;left:389px"></div>
+        <div class="p page" id="leftPage3" style="--c:#f7e3c1;left:389px"></div>
+        <div class="p page" id="page1" style="--c:#e9c994"></div>
+        <div class="p page" id="page2" style="--c:#efd3a2"></div>
+        <div class="p page" id="page3" style="--c:#f3daaf"></div>
+        <div class="p page" id="page4" style="--c:#f7e3c1"></div>
+        <div class="p bookmark" id="bookmark"></div>
+        <div class="p hinge" id="hinge">
+          <div class="face coverFront" id="coverFront"></div>
+          <div class="face coverBorder" id="coverBorder"></div>
+          <div class="face coverInside" id="coverInside"></div>
+        </div>
+        <img class="p splash" id="splash" src="images/scroll3d/splash.png" alt="" width="440" height="106">
+        <div class="p phone" id="phone"><i class="screen"></i><i class="notch"></i></div>
+        <img class="p logo" id="logo" src="images/scroll3d/logo.png" alt="" width="168" height="46">
+        <div class="p lock" id="lock"><i class="shackle"></i><i class="body"></i><i class="key"></i><i class="slot"></i></div>
+        <img class="p collabBadge" id="collabBadge" src="images/scroll3d/collaborate.png" alt="" width="104" height="92">
+        <!-- the twelve feature icons are added by js/scroll3d.js -->
+      </div>
+    </div>
+
+    <!-- Text: the page's own copy, placed where the scene needs it -->
+    <div class="s3d-text" id="text">
+      <div class="txt txt-hero" id="t-hero"><div class="in">
+        <h1>Write. Organize. Sync.</h1>
+        <p class="lead">The all-in-one productivity app to elevate your note-taking experience.</p>
+        <div class="cta-row">
+          <a class="s3d-btn" href="https://www.zoho.com/notebook/signup.html">Sign up for free</a>
+          <a class="s3d-pill" href="https://apps.apple.com/in/app/notebook-ai-notes-to-do/id973801089" target="_blank" rel="noopener">App Store</a>
+          <a class="s3d-pill" href="https://play.google.com/store/apps/details?id=com.zoho.notebook" target="_blank" rel="noopener">Google Play</a>
+        </div>
+      </div></div>
+
+      <div class="txt txt-imag" id="t-imag"><div class="in">
+        <h2>The only limit is your imagination</h2>
+        <p>Be limitless with your thoughts and explore the world of fun-filled note-taking using different ways to take notes. From sticky notes to smart sketch cards, Notebook is tailored for everyone.</p>
+      </div></div>
+
+      <div class="s3d-spots" id="spots"><!-- one block per feature, added by js --></div>
+
+      <div class="endcol">
+        <div class="txt txt-priv" id="t-priv"><div class="in">
+          <h3>Security and Privacy</h3>
+          <p>At Zoho Notebook, we highly value your privacy. We neither sell your information nor do advertisements.</p>
+        </div></div>
+        <div class="txt txt-collab" id="t-collab"><div class="in">
+          <h3>Share and collaborate</h3>
+          <p>Share notebooks with collaborators and control access: read, write, or share. Perfect for teams, students, educators, and everyone who loves note-making.</p>
+        </div></div>
+        <div class="txt txt-final" id="t-final"><div class="in">
+          <a class="s3d-btn" href="https://www.zoho.com/notebook/signup.html">Sign up for free</a>
+          <p class="alt">Looking for an alternative to Evernote, Google Keep, OneNote or Notion?</p>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="s3d-hint" id="hint" aria-hidden="true"><span>Scroll to open</span><i></i></div>
+    <div class="s3d-progress" aria-hidden="true"><i id="bar"></i></div>
+  </section>
+</main>
+
+<noscript><p class="s3d-noscript">This page animates as you scroll and needs JavaScript. <a href="index.html">Open the full website</a> instead.</p></noscript>
+<script src="js/scroll3d.js"></script>
+</body>
+</html>
