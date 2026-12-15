@@ -1,0 +1,20 @@
+/*!
+ * Zoho Notebook home: one weight per heading level (review finding #11).
+ * Load AFTER notebook.css / 29055.css. No markup changes.
+ *
+ * Headings pick a weight by switching font-family (font-weight stays 400), so the fix is a family swap.
+ * Page convention: section titles = SemiBold, feature titles = Bold.
+ *
+ *   h2 "Why We're a User Favorite"  Regular  -> SemiBold   (rating section)
+ *   h2 "Note. The cards."           Bold     -> SemiBold   (.zwc-page-title-bold)
+ *   h2 "Looking for the ideal plan" SemiBold -> Bold       (business banner, same tier as the feature titles)
+ *
+ * Font sizes are untouched.
+ */
+.zwc-rating-section h2{font-family:var(--zf-primary-semibold)}
+/* At >=1200px the title is 28px in a box of max-width:657px with 160px side padding = 337px of text room. The Regular
+   title is 335px wide, so it fits by 2px; SemiBold is wider and would wrap onto a second line (+31px). Lift the cap there.
+   Below 1200px the page's own 34px rule applies and the title already wraps to two lines, so it is left exactly as is. */
+@media (min-width:1200px){.zwc-rating-section h2{max-width:none}}
+.zwc-page-title.zwc-page-title-bold h2{font-family:var(--zf-primary-semibold)}
+.zwc-notebook-business .zwc-business-content h2{font-family:var(--zf-primary-bold)}

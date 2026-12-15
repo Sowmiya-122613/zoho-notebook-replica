@@ -1,0 +1,18 @@
+.ismobileapp button.vi-linkedin,.ismobileapp button.vi-office365{display:none !important}
+section.zp-disclaimer-section p{margin:0;font-size:14px}
+section.zp-disclaimer-section{padding:40px 0;text-align:center;background:#fafafa;margin-bottom:0}
+section.zp-disclaimer-section .content-wrap{padding:0}
+.zrefer-error{display:none;color:#f0483e;float:left;font-size:13px;margin:0;padding:3px 0;text-align:left}
+.i18n-it .zgh-search,.i18n-tr .zgh-search,.i18n-fil .zgh-search,.i18n-fil .zgh-nav,.i18n-tr .zgh-nav{display:none}
+.zwc-feature-banner-img img.zwc-img-border{box-shadow:10px 10px 13px -2px rgba(0,0,0,.05);margin:0 auto;border:1px solid #ededed}
+.zwc-feature-banner-img{max-width:800px;margin:0 auto;position:relative}
+.zwc-feature-banner-content{text-align:center;max-width:600px;margin:0 auto 50px}
+.zwc-features-banner-section{padding:3em 0}
+.i18n-vi .zw-product-header .menu li{margin-left:28px}
+.i18n-vi .zw-product-header .menu li a,.i18n-vi .zw-product-header .menu li span.nolink{font-size:14px}
+@media screen and (max-width:1366px){.i18n-vi .product-header-top .menu li,.i18n-vi .zw-product-header .menu li{margin-left:18px}}
+@media screen and (max-width:1280px){.product-header-top .menu li,.zw-product-header .menu li{margin-left:30px}}
+@media screen and (max-width:1199px){.zw-product-header .menu li{margin-left:15px}.other-lang .product-title .product-icon{width:135px}.other-lang .product-nav-links li .nolink,.other-lang .zw-product-header .menu>li>a{font-size:14px}.other-lang .zw-product-header .menu li{margin-left:10px}}
+@media screen and (max-width:1024px){.zw-product-header .leaf.zmenu-notebook-ai.last{display:none}}
+@media screen and (max-width:992px){.zw-product-header .product-nav-links .menu>li>a,.zw-product-header .product-nav-links li .nolink,.i18n-vi .zw-product-header .menu li a,.i18n-vi .zw-product-header .menu li span.nolink{font-size:13px}li.leaf.zmenu-webclipper{display:none}.other-lang .product-nav-links li .nolink,.other-lang .zw-product-header .menu>li>a{font-size:13px}.other-lang .zw-product-header .menu li{margin-left:5px}.zw-product-header .content-wrap>.product-nav-links li{margin:0 6px 0 6px}}
+@media screen and (max-width:767px){.other-lang .product-title .product-icon{width:auto}.zg-iframe-popup-inner,.zg-vim-video-popup-inner{max-width:96%}}

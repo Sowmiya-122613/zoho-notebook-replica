@@ -1,0 +1,95 @@
+/*!
+ * Zoho Puvi 4.5 — web font layer for zoho.com/notebook
+ * Source: "Zoho Puvi/Version 4.5/Zoho Puvi - V4.5/Web-PS/*.woff2" (CFF outlines, 13 styles, ~704 KB total)
+ * Not the "4.5 (Fixed)" build: its Regular re-spaces e/k/r/x (r is 17% narrower than 4.0), which closes
+ * the word gap after "r" at body sizes ("for everyone" reads "forevery one"). Re-check once the type team confirms.
+ *
+ * Load AFTER zohocustom.css. Sections:
+ *   1. "Zoho Puvi"          one family, real weights 100-950 + the 3 real italics  (target state for new code)
+ *   2. Zoho_Puvi_* aliases  same legacy names the site CSS uses today, re-pointed at 4.5, with the bugs fixed
+ *   3. Fallback faces       metric-matched Arial so swap does not shift layout
+ *   4. Rendering rules      numerals, form controls, faux-weight
+ */
+
+/* ───────────── 1. Modern family ───────────── */
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:100;font-display:swap;src:url("../fonts/Zoho-Puvi-Thin.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:200;font-display:swap;src:url("../fonts/Zoho-Puvi-Extralight.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:300;font-display:swap;src:url("../fonts/Zoho-Puvi-Light.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/Zoho-Puvi-Regular.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:italic;font-weight:400;font-display:swap;src:url("../fonts/Zoho-Puvi-Regular-Italic.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/Zoho-Puvi-Medium.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/Zoho-Puvi-Semibold.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:italic;font-weight:600;font-display:swap;src:url("../fonts/Zoho-Puvi-Semibold-Italic.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/Zoho-Puvi-Bold.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:italic;font-weight:700;font-display:swap;src:url("../fonts/Zoho-Puvi-Bold-Italic.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:800;font-display:swap;src:url("../fonts/Zoho-Puvi-Extrabold.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:900;font-display:swap;src:url("../fonts/Zoho-Puvi-Black.woff2") format("woff2")}
+@font-face{font-family:"Zoho Puvi";font-style:normal;font-weight:950;font-display:swap;src:url("../fonts/Zoho-Puvi-Extrablack.woff2") format("woff2")} /* file's usWeightClass is 970 */
+
+/* ───────────── 2. Legacy aliases (what zohocustom.css declares today) ─────────────
+ * Same family names, so no page CSS has to change. Fixes vs the 4.0 block:
+ *  - Zoho_Puvi_Regular now also carries 100-900 + real italics. Today <strong> (700) and font-weight:300
+ *    inside body text hit this family, which only has Regular: 700 is smeared faux-bold, 300 renders Regular.
+ *  - *Italic names for weights that have NO real italic (Thin, Light, ExtraBold, Black) pointed at the upright
+ *    file and were declared italic; Zoho_Puvi_ExtraBoldItalic pointed at the *Extrablack* file. Puvi only ships
+ *    Regular / Semibold / Bold Italic. These are now declared upright (honest), so italic is synthesised if asked.
+ *  - EOT dropped (IE is gone); OTF fallback dropped; woff2 only.
+ */
+@font-face{font-family:"Zoho_Puvi_Thin";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Thin.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_ThinItalic";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Thin.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_ExtraLight";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Extralight.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Light";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Light.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_LightItalic";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Light.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Medium";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Medium.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_SemiBold";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Semibold.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Bold";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Bold.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_ExtraBold";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Extrabold.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_ExtraBoldItalic";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Extrabold.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Black";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Black.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_BlackItalic";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Black.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_ExtraBlack";font-style:normal;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Extrablack.woff2") format("woff2")}
+/* true italics. Regular_Italic keeps "oblique" so it replaces (not sits beside) the 4.0 rule of the same name */
+@font-face{font-family:"Zoho_Puvi_Regular_Italic";font-style:oblique;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Regular-Italic.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Semibold_Italic";font-style:italic;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Semibold-Italic.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Bold_Italic";font-style:italic;font-weight:normal;font-display:swap;src:url("../fonts/Zoho-Puvi-Bold-Italic.woff2") format("woff2")}
+
+/* Zoho_Puvi_Regular is the <body> family: give it the whole weight range + italics */
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/Zoho-Puvi-Regular.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:italic;font-weight:400;font-display:swap;src:url("../fonts/Zoho-Puvi-Regular-Italic.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:normal;font-weight:100;font-display:swap;src:url("../fonts/Zoho-Puvi-Thin.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:normal;font-weight:200;font-display:swap;src:url("../fonts/Zoho-Puvi-Extralight.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:normal;font-weight:300;font-display:swap;src:url("../fonts/Zoho-Puvi-Light.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/Zoho-Puvi-Medium.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/Zoho-Puvi-Semibold.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:italic;font-weight:600;font-display:swap;src:url("../fonts/Zoho-Puvi-Semibold-Italic.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/Zoho-Puvi-Bold.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:italic;font-weight:700;font-display:swap;src:url("../fonts/Zoho-Puvi-Bold-Italic.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:normal;font-weight:800;font-display:swap;src:url("../fonts/Zoho-Puvi-Extrabold.woff2") format("woff2")}
+@font-face{font-family:"Zoho_Puvi_Regular";font-style:normal;font-weight:900;font-display:swap;src:url("../fonts/Zoho-Puvi-Black.woff2") format("woff2")}
+
+/* ───────────── 3. Metric-matched fallback ─────────────
+ * Measured on two Notebook text samples against the 4.5 files: Regular runs 3.5-4.3% wider than Arial,
+ * Bold 0.6-0.8%, so size-adjust takes the midpoint. Puvi metrics: ascent 1856 / descent 438 / gap 0 on 2000 upm
+ * = 92.8% / 21.9% / 0%; the ascent/descent overrides are those divided by size-adjust.
+ * Use:  font-family: "Zoho Puvi", "Zoho Puvi Fallback", sans-serif;   (or add it after Zoho_Puvi_Regular today)
+ */
+@font-face{font-family:"Zoho Puvi Fallback";font-weight:100 599;font-style:normal;src:local("Arial"),local("Helvetica Neue"),local("Liberation Sans");size-adjust:103.9%;ascent-override:89.3%;descent-override:21.1%;line-gap-override:0%}
+@font-face{font-family:"Zoho Puvi Fallback";font-weight:600 950;font-style:normal;src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Neue Bold"),local("Liberation Sans Bold");size-adjust:100.7%;ascent-override:92.2%;descent-override:21.7%;line-gap-override:0%}
+
+:root{
+  --font-puvi:"Zoho Puvi","Zoho Puvi Fallback",sans-serif;
+  /* legacy names stay valid; add the fallback after them in the global stylesheet: */
+  --font-puvi-legacy-regular:"Zoho_Puvi_Regular","Zoho Puvi Fallback",sans-serif;
+}
+
+/* ───────────── 4. Rendering rules ───────────── */
+/* 4.5 flipped the default figures from proportional to tabular. Keep proportional in running text
+ * (what 4.0 and the current page show) and opt in to tabular only where columns must line up. */
+html{font-variant-numeric:proportional-nums}
+table,time,.tnum,[data-tabular]{font-variant-numeric:tabular-nums}
+
+/* Controls do not inherit the page font: slick-prev/next and other <button>s render in Arial 13.3px today */
+button,input,select,textarea{font-family:inherit}
+
+/* Never smear a faux bold; with real weights available it is only ever wrong */
+html{font-synthesis-weight:none}

@@ -1,0 +1,62 @@
+/*!
+ * Zoho Notebook hero: centred and fitted to the first screen (>= 1024px wide).
+ * Load AFTER notebook.css. No markup changes. Below 1024px nothing here applies.
+ *
+ * Why it overflowed: text block 415px (H1 is 90px from 1280px up) + artwork 557px = 972px under a 143px header,
+ * so a 1440x800 screen shows 657px and cuts the artwork at the fold.
+ * Why it sat ~11px left of centre: .zwc-banner-ele is a zero-width 4th flex item inside a `space-between` row,
+ * and takes a share of the gap.
+ *
+ * How it fits: hero height = viewport - header. Text block gets a vh-based height with vh-based type; the artwork
+ * is a fixed 1280x557 stage that is `zoom`ed by whatever ratio the leftover height (and width) allows, max 1.
+ * The ratio is unit-less via tan(atan2(length, length)): Chrome 111+, Safari 15.4+, Firefox 108+.
+ * Where unsupported, `zoom` falls back to 1 and the page looks as it does today.
+ */
+@media (min-width:1024px){
+  .zwc-main-banner{
+    --hdr:143px;                              /* global bar + product bar, measured at 1024-1920px */
+    --T:clamp(236px,34svh,340px);             /* text block height */
+    --stage-w:1280px;                         /* artwork design width */
+    --pull:-28px;                             /* trims the empty band above the artwork (stage has 50px top padding) */
+    --stage-h:557px;                          /* artwork design height */
+    --room:calc(100svh - var(--hdr) - var(--T) - 8px);       /* height left for the artwork */
+    --s:clamp(.4,min(tan(atan2(var(--room),calc(var(--stage-h) + var(--pull)))),tan(atan2(100vw - 48px,var(--stage-w)))),1);
+  }
+
+  /* hero = exactly the first screen below the header, content centred both ways */
+  .zwc-main-banner .content-wrap{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-sizing:border-box;min-height:440px;
+    height:calc(100vh - var(--hdr));height:calc(100svh - var(--hdr));
+  }
+
+  /* text block: one centred column, sized from the viewport height */
+  .zwc-main-banner .zwc-banner-wrapper{flex:none;width:100%;height:var(--T)}
+  .zwc-main-banner .zwc-banner-content{
+    height:100%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(8px,1.8svh,20px);text-align:center;
+  }
+  .zwc-main-banner .zwc-banner-content h1{height:auto;font-size:clamp(40px,7.2svh,90px);line-height:1.15}
+  .zwc-main-banner .zwc-banner-content > p{margin:0;max-width:850px;font-size:clamp(16px,2.3svh,21px);line-height:1.45}
+  .zwc-main-banner .zwc-banner-content .act-btn{margin:0}
+  .zwc-main-banner .zwc-apps-links-wrap,
+  .zwc-main-banner .zwc-apps-link,
+  .zwc-main-banner .zwc-apps-link .app-play-store{height:auto;margin:0}
+
+  /* artwork stage: natural size, centred, scaled to fit */
+  .zwc-main-banner .zwc-new-banner-flx{
+    flex:none;position:relative;box-sizing:border-box;
+    width:var(--stage-w);height:var(--stage-h);margin:var(--pull) 0 0;
+    justify-content:space-between;zoom:var(--s);
+  }
+  /* out of the flex row (fixes the off-centre gap) and used as the overlay the icons anchor to */
+  .zwc-main-banner .zwc-new-banner-flx > .zwc-banner-ele{position:absolute;inset:0;width:auto;height:auto;pointer-events:none}
+
+  /* icons were % of the whole 1280x972 hero box; re-expressed in px against the 1280x557 stage (same spots) */
+  .zwc-main-banner .zwc-banner-ele .zwc-bnr-icon-1{bottom:68px}
+  .zwc-main-banner .zwc-banner-ele .zwc-bnr-icon-2{bottom:292px}
+  .zwc-main-banner .zwc-banner-ele .zwc-bnr-icon-3{bottom:321px}
+  .zwc-main-banner .zwc-banner-ele .zwc-bnr-icon-4{top:3px}
+  .zwc-main-banner .zwc-banner-ele .zwc-bnr-icon-5{bottom:340px}
+  .zwc-main-banner .zwc-banner-ele .zwc-bnr-icon-6{bottom:146px}
+}
