@@ -1,8 +1,8 @@
-/* "Organize" section: the bookshelf clip as a scroll-driven 3D card.
-   The clip (books jump off the floor onto the shelves and sort by colour) is split into frames (images/shelf/f000..f055.webp).
-   As the card scrolls through the screen, the frame that goes with the scroll position is drawn on a canvas, and the card is turned in 3D
-   (perspective, rotateX / rotateY / rotateZ, translateZ) with a sheen and a floor shadow that follow it. Scrolling back plays it backwards.
-   Reduced motion, or ?static=1, shows the finished shelf flat. */
+/* "Organize" section: the bookshelf clip, cut out and played on a loop as a 3D object.
+   The clip (books jump off the floor onto the shelves and sort by colour) is 63 transparent frames (images/organize-shelf/f000..f062.webp,
+   24 fps). The loop is: a beat on the messy shelf, the action, a hold on the sorted shelf, then a cross-fade back to the start.
+   It plays only while the block is on screen. The 3D look (fixed pose, depth slab, shadow) is in css/shelf3d.css; on a desktop with a mouse
+   this script also leans the object a few degrees toward the pointer. Reduced motion, or ?static=1, shows the sorted shelf and nothing moves. */
 (function () {
   'use strict';
   var root = document.querySelector('.s3d-shelf');
@@ -11,33 +11,52 @@
   var ctx = cv.getContext('2d');
   var pattern = root.getAttribute('data-frames');
   var N = parseInt(root.getAttribute('data-count'), 10) || 1;
+  var FPS = parseFloat(root.getAttribute('data-fps')) || 24;
   var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]static=1\b/.test(location.search);
 
-  var imgs = new Array(N), want = still ? N - 1 : 0, shown = -1, started = false;
+  // loop timeline, in seconds
+  var HOLD0 = .35, PLAY = N / FPS, HOLD1 = 1.5, FADE = .55, PERIOD = HOLD0 + PLAY + HOLD1 + FADE;
+
+  var imgs = new Array(N), started = false, visible = false, raf = 0, t0 = 0, lastKey = '';
 
   function url(i) { return pattern.replace('%03d', ('00' + i).slice(-3)); }
+  function ok(i) { return imgs[i] && imgs[i].ok; }
+  function best(i) { for (var k = i; k >= 0; k--) if (ok(k)) return k; return -1; }   // newest loaded frame at or before i
 
-  // nearest frame that is already loaded, looking back first (so a gap never jumps ahead of the scroll)
-  function nearest(i) {
-    var k;
-    for (k = i; k >= 0; k--) if (imgs[k] && imgs[k].ok) return k;
-    for (k = i + 1; k < N; k++) if (imgs[k] && imgs[k].ok) return k;
-    return -1;
+  function show(a, b, k) {
+    var key = a + '|' + b + '|' + (k * 40 | 0);
+    if (key === lastKey) return;
+    lastKey = key;
+    var w = cv.width, h = cv.height;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, w, h);
+    if (b < 0 || k <= 0) { ctx.drawImage(imgs[a], 0, 0, w, h); return; }
+    // cross-fade (premultiplied, so the result stays right where only one of the two frames has paint)
+    ctx.globalAlpha = 1 - k; ctx.drawImage(imgs[a], 0, 0, w, h);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k; ctx.drawImage(imgs[b], 0, 0, w, h);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
-  function draw() {
-    var i = nearest(want);
-    if (i < 0 || i === shown) return;
-    shown = i;
-    ctx.drawImage(imgs[i], 0, 0, cv.width, cv.height);
+
+  function frameAt(t) {
+    var a, b = -1, k = 0;
+    if (t < HOLD0) { a = 0; }
+    else if (t < HOLD0 + PLAY) { a = Math.min(N - 1, Math.floor((t - HOLD0) * FPS)); }
+    else if (t < HOLD0 + PLAY + HOLD1) { a = N - 1; }
+    else { a = N - 1; b = 0; k = (t - HOLD0 - PLAY - HOLD1) / FADE; k = k * k * (3 - 2 * k); }
+    var ba = best(a);
+    if (ba < 0) return;
+    if (b >= 0 && (!ok(0) || ba !== a)) b = -1;       // no fade until both ends are loaded
+    show(ba, b, k);
   }
+
+  // load the frames a few at a time: the first and last first, then the rest in order
   function start() {
     if (started) return;
     started = true;
-    // first and last frames first, then the rest in order
     var order = [0, N - 1], i;
     for (i = 1; i < N - 1; i++) order.push(i);
     if (still) order = [N - 1];
-    // a few at a time, so the page's other downloads are not starved
     var next = 0, active = 0;
     (function pump() {
       while (active < 4 && next < order.length) {
@@ -45,7 +64,7 @@
           active++;
           var im = new Image();
           im.decoding = 'async';
-          im.onload = function () { im.ok = true; active--; draw(); pump(); };
+          im.onload = function () { im.ok = true; active--; if (still) show(N - 1, -1, 0); pump(); };
           im.onerror = function () { active--; pump(); };
           im.src = url(idx);
           imgs[idx] = im;
@@ -60,68 +79,44 @@
     return;
   }
 
-  // load when it is near the screen
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      if (es[0].isIntersecting) { start(); io.disconnect(); }
-    }, { rootMargin: '1000px 0px' });
-    io.observe(root);
-  } else {
-    start();
+  // ---- a gentle lean toward the pointer (mouse only) ----
+  var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var gx = 0, gy = 0, cx = 0, cy = 0;
+  if (fine) {
+    window.addEventListener('pointermove', function (e) {
+      var r = root.getBoundingClientRect();
+      var dx = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth * .5);
+      var dy = (e.clientY - (r.top + r.height / 2)) / (window.innerHeight * .5);
+      gx = Math.max(-1, Math.min(1, dx)); gy = Math.max(-1, Math.min(1, dy));
+    }, { passive: true });
   }
-
-  // ---- scroll -> pose ----
-  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
-  function ss(a, b, x) { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }
-
-  function pose(p, k) {
-    var into = 1 - ss(.06, .5, p);            // 1 while it arrives, 0 when it is square on
-    var out = ss(.5, .94, p);                 // 0 -> 1 as it leaves
-    var s = out * .55 - into;                 // -1 (arriving, turned to the left) ... 0 ... +.55 (leaving, turned to the right)
-    var bump = ss(.15, .5, p) * (1 - ss(.5, .95, p));
-    return {
-      ry: 30 * k * s,
-      rx: 14 * k * (into - .6 * out),
-      rz: -2.2 * k * s,
-      tz: 70 * bump - 90 * (1 - ss(0, .4, p)),
-      sc: .94 + .06 * ss(0, .5, p) - .03 * out,
-      s: s
-    };
-  }
-
-  var target = 0, cur = 0, raf = 0, wasAt = -1;
-  function measure() {
-    var r = root.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight;
-    target = clamp01((vh - r.top) / (vh + r.height));
-  }
-  function render() {
-    var k = window.innerWidth < 768 ? .55 : 1;
-    var q = pose(cur, k);
+  function tilt() {
+    if (!fine) return;
+    cx += (gx - cx) * .07; cy += (gy - cy) * .07;
     var st = root.style;
-    st.setProperty('--rx', q.rx.toFixed(2) + 'deg');
-    st.setProperty('--ry', q.ry.toFixed(2) + 'deg');
-    st.setProperty('--rz', q.rz.toFixed(2) + 'deg');
-    st.setProperty('--tz', q.tz.toFixed(1) + 'px');
-    st.setProperty('--sc', q.sc.toFixed(4));
-    st.setProperty('--gx', (50 + 62 * q.s).toFixed(1) + '%');
-    st.setProperty('--shx', (-q.ry * 1.3).toFixed(1) + 'px');
-    st.setProperty('--shs', (1 - Math.abs(q.s) * .12).toFixed(3));
-    want = Math.round(ss(.2, .52, cur) * (N - 1));          // the books finish sorting about when the card is centred
-    draw();
+    st.setProperty('--px', (cx * 7).toFixed(2) + 'deg');          // left / right
+    st.setProperty('--py', (cy * -4.5).toFixed(2) + 'deg');       // up / down
+    st.setProperty('--shx', (cx * -14).toFixed(1) + 'px');
   }
-  function tick() {
-    raf = 0;
-    measure();
-    var d = target - cur;
-    if (Math.abs(d) < .0004) { cur = target; render(); return; }
-    cur += d * .16;                            // follow the scroll a little behind it, so the turn feels weighted
-    render();
-    raf = requestAnimationFrame(tick);
-  }
-  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
 
-  window.addEventListener('scroll', kick, { passive: true });
-  window.addEventListener('resize', kick);
-  window.addEventListener('load', function () { measure(); cur = target; render(); });
-  measure(); cur = target; render();
+  // ---- playback: only while the block is on screen ----
+  function loop(now) {
+    raf = 0;
+    if (!visible) return;
+    if (!t0) t0 = now;
+    frameAt(((now - t0) / 1000) % PERIOD);
+    tilt();
+    raf = requestAnimationFrame(loop);
+  }
+  function wake() { if (visible && !raf) { t0 = 0; raf = requestAnimationFrame(loop); } }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      visible = es[es.length - 1].isIntersecting;
+      if (visible) { start(); wake(); }
+    }, { rootMargin: '120px 0px' }).observe(root);
+    new IntersectionObserver(function (es, o) {           // start loading well before it comes into view
+      if (es[es.length - 1].isIntersecting) { start(); o.disconnect(); }
+    }, { rootMargin: '1200px 0px' }).observe(root);
+  } else { visible = true; start(); wake(); }
 })();

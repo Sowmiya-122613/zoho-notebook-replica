@@ -44,20 +44,13 @@
 /* ---------- ratings strip under the store badges (markup copied from index.html: "Why We're a User Favorite") ---------- */
 .zwc-main-banner .s3d-hero-rating { flex: none; width: 100%; box-sizing: border-box; padding: 0 12px; margin-top: clamp(12px, 2.6svh, 34px); }
 .s3d-hero-rating .zwc-rating-section h2 { margin-bottom: clamp(10px, 2.2svh, 26px); }
-/* no card behind the strip. To keep it readable over the wood and the footage's highlights it gets a feathered, edge-less light haze
-   behind it, darker and larger type, and a tight white halo on the text and logos */
-.s3d-hero-rating .zwc-rating-section { position: relative; isolation: isolate; }
-.s3d-hero-rating .zwc-rating-section::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -34px -44px -26px;
-  background: radial-gradient(ellipse closest-side at 50% 50%, rgba(255, 251, 244, .74) 0%, rgba(255, 251, 244, .62) 62%, rgba(255, 251, 244, .3) 84%, rgba(255, 251, 244, 0) 100%);
-}
+/* no card and no haze behind the strip: the footage shows straight through. Darker, larger type and a very tight halo (2 px) on the text keep it readable */
 .s3d-hero-rating .zwc-rating-section h2 { color: #17171d; }
 .s3d-hero-rating .counter-star { color: #24242c; font-size: 15px; font-weight: 500; letter-spacing: .01em; }
 .s3d-hero-rating .counter-star .current-value { font-size: 20px; font-weight: 600; color: #101015; }
 .s3d-hero-rating .stars-container:before { color: #c3beb4; }   /* the unfilled part of a star: visible on the cream veil and on the wood */
 .s3d-hero-rating .stars-container:after { color: #f29a00; }
-.s3d-hero-rating .zwc-rating-section h2, .s3d-hero-rating .counter-star { text-shadow: 0 0 6px rgba(255,255,255,.9), 0 0 2px rgba(255,255,255,.85); }
-.s3d-hero-rating .zwc-rating-img img { filter: drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.55)); }
+.s3d-hero-rating .zwc-rating-section h2, .s3d-hero-rating .counter-star { text-shadow: 0 0 2px rgba(255,255,255,.7); }
 /* the page caps this heading at 657px (it wraps onto two lines below 1200px): keep it on one line in the hero from tablet widths up */
 @media (min-width: 768px) { .s3d-hero-rating .zwc-rating-section h2 { max-width: none; } }
 /* phones and small tablets: the page stacks every rating in one long column; in the hero keep it to a compact block
