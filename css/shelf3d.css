@@ -1,0 +1,55 @@
+/* ---------- "Organize": the bookshelf clip as a scroll-driven 3D card (replaces the two screenshots) ----------
+   js/shelf3d.js sets --rx --ry --rz --tz --sc (the card's pose), --gx (the glare) and --shx / --shs (its shadow) from the scroll position
+   and draws the frame that goes with it on the canvas. */
+.zwc-organize-main { display: flex; align-items: center; justify-content: center; }
+.s3d-shelf {
+  --r: 22px;
+  position: relative; width: min(520px, 100%, max(300px, calc(100svh - 200px))); aspect-ratio: 1 / 1; margin: 0 auto;   /* never taller than the window */
+  perspective: 1400px; perspective-origin: 50% 42%;
+  --rx: 0deg; --ry: 0deg; --rz: 0deg; --tz: 0px; --sc: 1; --gx: 45%; --shx: 0px; --shs: 1;
+}
+.s3d-shelf-card {
+  position: absolute; inset: 0; border-radius: var(--r);
+  transform-style: preserve-3d; will-change: transform;
+  transform: translate3d(0, 0, var(--tz)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)) scale(var(--sc));
+}
+.s3d-shelf-cv {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: var(--r);
+  background: #f6e3d0 url(../images/shelf/f000.webp) center / cover no-repeat;      /* the first frame shows until the canvas is drawn */
+  box-shadow: 0 0 0 1px rgba(120, 78, 36, .18);
+}
+/* the card's thickness: a few darker copies of its outline stacked behind it, so the edge shows when it turns */
+.s3d-edge { position: absolute; inset: 0; border-radius: var(--r); pointer-events: none; }
+.s3d-edge.e1 { background: #e2b684; transform: translateZ(-3px); }
+.s3d-edge.e2 { background: #d6a56d; transform: translateZ(-6px); }
+.s3d-edge.e3 { background: #c99459; transform: translateZ(-9px); }
+.s3d-edge.e4 { background: #b98249; transform: translateZ(-12px); }
+.s3d-edge.e5 { background: #a87239; transform: translateZ(-15px); }
+.s3d-edge.e6 { background: #8f5d2c; transform: translateZ(-18px); box-shadow: 0 30px 60px rgba(70, 40, 12, .22); }
+/* a soft sheen that slides across as the card turns */
+.s3d-shelf-glare {
+  position: absolute; inset: 0; border-radius: var(--r); pointer-events: none; transform: translateZ(1px);
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0) calc(var(--gx) - 24%), rgba(255, 255, 255, .34) var(--gx), rgba(255, 255, 255, 0) calc(var(--gx) + 14%));
+}
+/* the shadow on the "floor" under it moves and shrinks with the card */
+.s3d-shelf-shadow {
+  position: absolute; left: 10%; right: 10%; bottom: -30px; height: 26px; pointer-events: none; filter: blur(8px);
+  background: radial-gradient(ellipse at center, rgba(60, 40, 20, .38) 0%, rgba(60, 40, 20, 0) 70%);
+  transform: translateX(var(--shx)) scaleX(var(--shs));
+}
+.s3d-shelf-fallback { display: block; width: 100%; height: auto; border-radius: var(--r); }
+
+/* reduced motion / ?static=1: the finished shelf, flat */
+.s3d-shelf.is-static { perspective: none; }
+.s3d-shelf.is-static .s3d-shelf-card { transform: none; will-change: auto; }
+.s3d-shelf.is-static .s3d-edge, .s3d-shelf.is-static .s3d-shelf-glare { display: none; }
+.s3d-shelf.is-static .s3d-shelf-cv { box-shadow: 0 18px 44px rgba(70, 40, 12, .18); }
+
+@media (max-width: 991px) {
+  .zwc-organize-main { margin-bottom: 20px; }
+  .s3d-shelf { width: min(440px, 88vw, max(280px, calc(100svh - 200px))); perspective: 1100px; }
+}
+@media (max-width: 480px) {
+  .s3d-shelf { --r: 16px; }
+  .s3d-shelf-shadow { bottom: -22px; }
+}
