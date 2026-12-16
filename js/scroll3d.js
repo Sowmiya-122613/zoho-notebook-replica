@@ -81,7 +81,8 @@
 
   /* where each text card sits. A feature card sits on the side of the book its icon stands on (the two left columns of icons ->
      the empty space on the left, the two right columns -> the right), level with the icon's row (top, middle or bottom of the
-     book). So two cards can be on screen at once, one per side, and the one for the newest icon is the bright one. Only the
+     book), and it fades away completely when the next icon's card arrives, so one card is on screen at a time and the sides
+     alternate (left, left, right, right...). Only the
      security card picks a random slot (left or right column, one of three heights); ?seed=7 repeats that pick. */
   var seedM = /[?&]seed=(\d+)/.exec(location.search);
   var rnd = (function () {
@@ -265,23 +266,18 @@
     T(sid, 'tx', [[tin, 0], [tp, 14, 'o'], [ps, 14], [pe, dx, 'i']]);
     T(sid, 'ty', [[tin, 0], [tp, 12, 'o'], [ps, 12], [pe, dy, 'i']]);
 
-    // the card: it pops out of the book-facing edge of its side as the icon appears and stays until the next card of that side
-    // arrives (within a pair of icons that is the next icon; after the pair, the next pair on that side). The card of the
-    // newest icon is the bright one: the card on the other side recedes to 55% while it waits. The last cards leave together
-    // before the icons are pulled in.
+    // the card: it pops out of the book-facing edge of its side as the icon appears, and fades away completely when the next
+    // icon's card arrives. Only one card is on screen at a time. Within a pair of icons the next card is on the same side, so
+    // the old one is gone just as the new one starts to pop; across pairs it is on the other side, so the old one fades while
+    // the new one pops. The last card leaves before the icons are pulled in.
     var spot = 'spot-' + key;
     var kx = SIDE(i) === 'l' ? 1 : -1;                          // towards the book
     var cs = tin + .1;
-    var nxt = i % 2 ? i + 3 : i + 1;                            // the next card on the same side
-    var last = nxt >= FEATS.length;
-    var out = last ? 14.2 : 3.7 + .9 * nxt + .1 - .27, olen = last ? .45 : .25;   // a replaced card is gone just as the next one starts to pop
-    var op = [[cs, 0], [cs + .2, 1, 'o']];
-    if (i % 2 && i + 1 < FEATS.length) {                        // second card of a pair: it recedes when the other side's pair begins
-      var ds = 3.7 + .9 * (i + 1) + .1;
-      op.push([ds, 1], [ds + .4, .55]);
-    }
-    op.push([out, op[op.length - 1][1]], [out + olen, 0]);
-    T(spot, 'op', op);
+    var last = i + 1 >= FEATS.length;
+    var nextCs = 3.7 + .9 * (i + 1) + .1;                       // when the next card starts to pop
+    var sameSide = !last && SIDE(i + 1) === SIDE(i);
+    var out = last ? 14.2 : sameSide ? nextCs - .27 : nextCs - .1, olen = last ? .45 : sameSide ? .25 : .32;
+    T(spot, 'op', [[cs, 0], [cs + .2, 1, 'o'], [out, 1], [out + olen, 0]]);
     T(spot, 'sc', [[cs, .5], [cs + .55, 1, 'b'], [out, 1], [out + olen, .85, 'i']]);
     T(spot, 'tx', [[cs, 50 * kx], [cs + .55, 0, 'b'], [out, 0], [out + olen, 30 * kx, 'i']]);
     // phones: one card at a time in the bottom panel, rising into place
