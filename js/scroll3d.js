@@ -73,8 +73,10 @@
   var PAGE_Z = 36;         // icons start just above the pages (block top is z 26) and the wire loops (top z 38)
   var BASE_Y = 56;         // the icon's pivot / shadow sits this far below the middle of its cell
 
-  /* where each text card sits: a random slot (left or right column, one of three heights) on every visit, never the
-     same slot twice in a row and never more than two in a row on one side. ?seed=7 repeats one layout. */
+  /* where each text card sits. Feature cards follow the sketch: the 1st, 3rd, 5th... dock in the top-left corner and the
+     2nd, 4th, 6th... in the bottom-right corner, so two cards are on screen at a time and each one is replaced by the next
+     card of its corner. Only the security card still picks a random slot (left or right column, one of three heights);
+     ?seed=7 repeats that pick. */
   var seedM = /[?&]seed=(\d+)/.exec(location.search);
   var rnd = (function () {
     var a = seedM ? (+seedM[1] >>> 0) : ((Math.random() * 4294967296) >>> 0);
@@ -86,21 +88,10 @@
     };
   })();
   var SLOTS = [['l', 0], ['l', 1], ['l', 2], ['r', 0], ['r', 1], ['r', 2]];
-  var CARD = [];
-  (function () {
-    var prev = null, run = 0;
-    FEATS.forEach(function () {
-      var pick, tries = 0;
-      do {
-        pick = SLOTS[(rnd() * SLOTS.length) | 0]; tries++;
-      } while (prev && tries < 40 && ((pick[0] === prev[0] && pick[1] === prev[1]) || (pick[0] === prev[0] && run >= 2)));
-      run = prev && pick[0] === prev[0] ? run + 1 : 1;
-      prev = pick; CARD.push(pick);
-    });
-  })();
+  var CORNER = function (i) { return i % 2 ? 'br' : 'tl'; };
   var PRIV = SLOTS[(rnd() * SLOTS.length) | 0];          // the security card too
   var privEl = $('#t-priv');
-  if (privEl) privEl.className += ' at-' + PRIV[0] + ' v' + PRIV[1];
+  if (privEl) privEl.className += ' at-' + PRIV[0] + ' v' + PRIV[1] + ' tone-4';
   var PDIR = PRIV[0] === 'l' ? 1 : -1;                  // slide-in direction: from the side it sits on
 
   var spotsEl = $('#spots');
@@ -137,7 +128,7 @@
     rig.appendChild(el);
 
     var sp = document.createElement('div');
-    sp.className = 'txt spot at-' + CARD[i][0] + ' v' + CARD[i][1];
+    sp.className = 'txt spot at-' + CORNER(i) + ' tone-' + (i % 6);   // the tone cycles through the six pastel / nude colours
     sp.id = 'spot-' + key;
     var inner = document.createElement('div');
     inner.className = 'in';
@@ -261,15 +252,21 @@
     T(sid, 'tx', [[tin, 0], [tp, 14, 'o'], [ps, 14], [pe, dx, 'i']]);
     T(sid, 'ty', [[tin, 0], [tp, 12, 'o'], [ps, 12], [pe, dy, 'i']]);
 
+    // the card: it pops out of its corner with the icon (1st, 3rd... top left; 2nd, 4th... bottom right) and stays until the
+    // next card of that corner arrives; the last two leave together before the icons are pulled in
     var spot = 'spot-' + key;
-    var dir = CARD[i][0] === 'l' ? 1 : -1;          // cards slide in from the side they sit on
-    if (i < FEATS.length - 1) {
-      T(spot, 'op', [[tin + .1, 0], [tin + .4, 1, 'o'], [tin + .65, 1], [tin + .9, 0]]);
-      T(spot, 'tx', [[tin + .1, -28 * dir], [tin + .4, 0, 'o'], [tin + .65, 0], [tin + .9, 20 * dir]]);
-    } else {
-      T(spot, 'op', [[tin + .1, 0], [tin + .4, 1, 'o'], [14.2, 1], [14.6, 0]]);
-      T(spot, 'tx', [[tin + .1, -28 * dir], [tin + .4, 0, 'o'], [14.2, 0], [14.6, 20 * dir]]);
-    }
+    var kx = CORNER(i) === 'tl' ? -1 : 1;                       // the way back into its corner
+    var cs = tin + .1;
+    var last = i + 2 >= FEATS.length;
+    var out = last ? 14.2 : tin + 1.8 - .17, olen = last ? .45 : .25;   // a replaced card is gone just as the next one starts to pop
+    T(spot, 'op', [[cs, 0], [cs + .2, 1, 'o'], [out, 1], [out + olen, 0]]);
+    T(spot, 'sc', [[cs, .45], [cs + .55, 1, 'b'], [out, 1], [out + olen, .8, 'i']]);
+    T(spot, 'tx', [[cs, 46 * kx], [cs + .55, 0, 'b'], [out, 0], [out + olen, 30 * kx, 'i']]);
+    T(spot, 'ty', [[cs, 46 * kx], [cs + .55, 0, 'b'], [out, 0], [out + olen, 30 * kx, 'i']]);
+    // phones: one card at a time in the bottom panel, rising into place
+    T(spot, 'opM', [[tin + .1, 0], [tin + .4, 1, 'o'], [last ? 14.2 : tin + .65, 1], [last ? 14.6 : tin + .9, 0]]);
+    T(spot, 'tyM', [[tin + .1, 26], [tin + .4, 0, 'b'], [last ? 14.2 : tin + .65, 0], [last ? 14.6 : tin + .9, -14]]);
+    T(spot, 'scM', [[tin + .1, .94], [tin + .4, 1, 'b'], [last ? 14.2 : tin + .65, 1], [last ? 14.6 : tin + .9, .97]]);
   });
 
   // on the phone: the logo pops in once it has stopped spinning, then the copy follows
@@ -277,8 +274,13 @@
   T('logo', 'sc', [[19.7, .6], [20.4, 1, 'b']]);
 
   // text (only the inner element is animated; the wrapper's position comes from CSS)
-  T('t-imag', 'op', [[2.2, 0], [2.9, 1, 'o'], [3.4, 1], [3.8, 0], [14.6, 0], [15.1, 1, 'o'], [16.3, 1], [16.8, 0]]);
-  T('t-imag', 'ty', [[2.2, 24], [2.9, 0, 'o'], [3.4, 0], [3.8, -24], [14.6, 24], [15.1, 0, 'o'], [16.3, 0], [16.8, -24]]);
+  // the intro copy (no card) sits under the notebook for as long as the book is open: it is not there while the book is still closed
+  // before the scroll starts, comes in as the cover begins to swing open, and fades as the cover closes
+  T('t-imag', 'op', [[OPEN0, 0], [OPEN0 + .8, 1, 'o'], [CLOSE0, 1], [CLOSE0 + .8, 0]]);
+  T('t-imag', 'ty', [[OPEN0, 16], [OPEN0 + .8, 0, 'o'], [CLOSE0, 0], [CLOSE0 + .8, 10]]);
+  // phones: the feature cards use the same slot at the bottom, so there the intro copy shows whenever no card is up
+  T('t-imag', 'opM', [[OPEN0, 0], [OPEN0 + .7, 1, 'o'], [3.3, 1], [3.7, 0], [14.6, 0], [15.0, 1, 'o'], [CLOSE0, 1], [CLOSE0 + .8, 0]]);
+  T('t-imag', 'tyM', [[OPEN0, 16], [OPEN0 + .7, 0, 'o'], [3.3, 0], [3.7, -16], [14.6, 16], [15.0, 0, 'o'], [CLOSE0, 0], [CLOSE0 + .8, 10]]);
   // next scroll step, security: once the logo has settled it slides down and the shield pops in above it, on the phone screen
   T('logo', 'ty', [[21.0, 0], [21.8, 54, 'o']]);
   T('shield', 'op', [[21.1, 0], [21.6, 1, 'o']]);
@@ -384,13 +386,17 @@
     for (var k = 0; k < textIds.length; k++) {
       var tid = textIds[k], tx2 = texts[tid];
       if (!tx2 || tx2.static) continue;
-      var o = get(tid, 'op', t, 1);
+      var mv = mobile && TR[tid] && TR[tid].opM;      // phone-only variants of the tracks (opM, tyM, scM...), where there are any
+      var q = mv ? 'M' : '';
+      var o = get(tid, 'op' + q, t, 1);
       var v = o > .01;
       if (shown[tid] !== v) { tx2.wrap.style.visibility = v ? 'visible' : 'hidden'; shown[tid] = v; }
       if (!v) continue;
       tx2.inn.style.opacity = o >= .999 ? '' : o.toFixed(3);
-      var dx = get(tid, 'tx', t, 0) * ku, dy = get(tid, 'ty', t, 0) * ku;
-      tx2.inn.style.transform = (dx || dy) ? 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)' : '';
+      var dx = get(tid, 'tx' + q, t, 0) * ku, dy = get(tid, 'ty' + q, t, 0) * ku, ss = get(tid, 'sc' + q, t, 1);
+      var ts = (dx || dy) ? 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)' : '';
+      if (ss !== 1) ts += (ts ? ' ' : '') + 'scale(' + ss.toFixed(4) + ')';
+      tx2.inn.style.transform = ts;
     }
     hint.style.opacity = Math.max(0, 1 - t / .4).toFixed(3);
   }
@@ -412,6 +418,12 @@
     var hdrEl = document.querySelector('header'), ctaEl = document.querySelector('.z-bottom-cta-menu');
     root.style.setProperty('--s3d-hdr', (hdrEl ? hdrEl.getBoundingClientRect().height : 0).toFixed(1) + 'px');
     stage.style.setProperty('--cta', (ctaEl ? ctaEl.getBoundingClientRect().height : 0).toFixed(0) + 'px');
+    // the site's top bar (it turns fixed and stays over the pinned scene): the top-left card docks right under it. It may not be
+    // laid out yet at load time, so a missing or tiny reading falls back to its usual 66px.
+    var fixEl = document.querySelector('.product-header-top');
+    var fixH = fixEl ? fixEl.getBoundingClientRect().height : 0;
+    if (fixH < 40 || fixH > 120) fixH = 66;
+    stage.style.setProperty('--s3d-fix', fixH.toFixed(0) + 'px');
     if (!reduce) track.style.height = Math.round(vh + DUR * VH_PER_SEC * vh / 100) + 'px';
   }
 
