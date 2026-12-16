@@ -81,7 +81,7 @@
 
   /* where each text card sits. A feature card sits on the side of the book its icon stands on (the two left columns of icons ->
      the empty space on the left, the two right columns -> the right), level with the icon's row (top, middle or bottom of the
-     book), and it fades away completely when the next icon's card arrives, so one card is on screen at a time and the sides
+     book), and it is completely gone before the next icon's card starts, so one card is on screen at a time and the sides
      alternate (left, left, right, right...). Only the
      security card picks a random slot (left or right column, one of three heights); ?seed=7 repeats that pick. */
   var seedM = /[?&]seed=(\d+)/.exec(location.search);
@@ -266,17 +266,15 @@
     T(sid, 'tx', [[tin, 0], [tp, 14, 'o'], [ps, 14], [pe, dx, 'i']]);
     T(sid, 'ty', [[tin, 0], [tp, 12, 'o'], [ps, 12], [pe, dy, 'i']]);
 
-    // the card: it pops out of the book-facing edge of its side as the icon appears, and fades away completely when the next
-    // icon's card arrives. Only one card is on screen at a time. Within a pair of icons the next card is on the same side, so
-    // the old one is gone just as the new one starts to pop; across pairs it is on the other side, so the old one fades while
-    // the new one pops. The last card leaves before the icons are pulled in.
+    // the card: it pops out of the book-facing edge of its side as the icon appears, and is completely gone (faded and shrunk
+    // back towards the book) before the next icon's card starts to pop, so two cards are never on screen together. The last
+    // card leaves before the icons are pulled in.
     var spot = 'spot-' + key;
     var kx = SIDE(i) === 'l' ? 1 : -1;                          // towards the book
     var cs = tin + .1;
     var last = i + 1 >= FEATS.length;
     var nextCs = 3.7 + .9 * (i + 1) + .1;                       // when the next card starts to pop
-    var sameSide = !last && SIDE(i + 1) === SIDE(i);
-    var out = last ? 14.2 : sameSide ? nextCs - .27 : nextCs - .1, olen = last ? .45 : sameSide ? .25 : .32;
+    var out = last ? 14.2 : nextCs - .27, olen = last ? .45 : .2;   // gone .07 s before the next one starts
     T(spot, 'op', [[cs, 0], [cs + .2, 1, 'o'], [out, 1], [out + olen, 0]]);
     T(spot, 'sc', [[cs, .5], [cs + .55, 1, 'b'], [out, 1], [out + olen, .85, 'i']]);
     T(spot, 'tx', [[cs, 50 * kx], [cs + .55, 0, 'b'], [out, 0], [out + olen, 30 * kx, 'i']]);
