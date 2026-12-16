@@ -66,6 +66,30 @@
 }
 .s3d-hero-rating .zwc-rating-content.zwc-badge img.zwc-batch-one,
 .s3d-hero-rating .zwc-rating-content.zwc-badge img.zwc-batch-two { width: clamp(66px, 10svh, 101px); height: auto; }
+/* the cup and books in the footage sit at the left of the hero: from tablet width up the strip is kept in the clear space to the
+   right of the cup, not centred over it. The footage is 16:9, drawn to cover the screen and anchored at 38% across (see .s3d-bg video),
+   and the mug's handle ends about 28% across the footage, so its right edge on screen is worked out from the window size. */
+@media (min-width: 768px) {
+  .zwc-main-banner .s3d-hero-rating {
+    --vidw: max(100vw, calc(100vh * 1.7778));
+    --cup: max(0px, calc(var(--vidw) * .28 - (var(--vidw) - 100vw) * .38));
+    --rw: calc(100vw - var(--cup) - 44px);               /* width of the clear space */
+    width: auto; align-self: stretch; padding: 0;
+    margin-left: calc(var(--cup) + 20px); margin-right: 24px;
+  }
+  /* page.css stacks the list below 992px (max-width 441px, side margins on every item); in the hero it stays one row */
+  .s3d-hero-rating .zwc-rating-section ul { flex-wrap: nowrap; padding: 0; max-width: 920px; justify-content: space-between; }
+  .s3d-hero-rating .zwc-rating-section ul li { margin: 0; }
+  .s3d-hero-rating .zwc-rating-section h2 span { display: block; }
+  .s3d-hero-rating .stars-container { font-size: clamp(14px, calc(var(--rw) * .032), 21px); }
+  /* the heading's side rules and padding shrink with the space so it stays on one line */
+  .s3d-hero-rating .zwc-rating-section h2 { white-space: nowrap; font-size: clamp(22px, calc(var(--rw) * .04), 28px); padding-left: clamp(56px, calc(var(--rw) * .14), 160px); padding-right: clamp(56px, calc(var(--rw) * .14), 160px); }
+  .s3d-hero-rating .zwc-rating-section h2 span { width: clamp(44px, calc(var(--rw) * .12), 140px); }
+  .s3d-hero-rating .zwc-rating-section ul li img { max-width: min(130px, calc(var(--rw) * .17)); }
+  .s3d-hero-rating .zwc-rating-section ul li.playstore img { max-width: min(150px, calc(var(--rw) * .19)); }
+  .s3d-hero-rating .zwc-rating-content.zwc-badge img.zwc-batch-one,
+  .s3d-hero-rating .zwc-rating-content.zwc-badge img.zwc-batch-two { width: min(clamp(66px, 10svh, 101px), calc(var(--rw) * .12)); }
+}
 /* the hero grows if the strip needs more room (hero-fit.css fixes its height to the first screen, which would clip it on short windows) */
 @media (min-width: 1024px) {
   .zwc-main-banner > .content-wrap { width: 100%; height: auto; min-height: max(440px, calc(100svh - var(--hdr, 143px))); }
