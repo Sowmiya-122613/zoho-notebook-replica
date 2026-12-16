@@ -36,6 +36,19 @@
     if (vid.readyState >= 3 && !vid.paused) show();
     vid.addEventListener('playing', show, { once: true });
     vid.addEventListener('loadeddata', function () { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { show(); }); }, { once: true });
+    // the opaque sections below the story (#rest) cover the video completely: stop decoding it while it is out of sight
+    var rest = $('#rest'), covered = false, queued = false;
+    if (rest) {
+      var check = function () {
+        queued = false;
+        var c = rest.getBoundingClientRect().top <= 0;
+        if (c === covered) return;
+        covered = c;
+        if (c) vid.pause(); else { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      };
+      window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(check); } }, { passive: true });
+      window.addEventListener('load', check);
+    }
   })();
 
   /* ---------------- content: twelve features, with the page's own wording ---------------- */
@@ -181,9 +194,10 @@
   // camera: the rig tilts like a table seen from above, then flattens to face the viewer
   T('rig', 'rx', [[OPEN0, 58], [3.2, 46], [PAN0, 46], [PAN1, 0]]);
   T('rig', 'rz', [[OPEN0, -28], [3.2, 0]]);
-  // the open book sits a little lower on the stage (clear of the copy at the top); it comes back to the middle as it closes and pans
-  var BOOK_DY = 60;
-  T('rig', 'ty', [[OPEN0, 0], [OPEN1, BOOK_DY], [PAN0, BOOK_DY], [PAN1, 0]]);
+  // the book (closed, then open) sits lower on the stage, nearer the table and clear of the copy at the top;
+  // it comes back to the middle as it closes and pans
+  var BOOK_DY = 84;
+  T('rig', 'ty', [[0, BOOK_DY], [PAN0, BOOK_DY], [PAN1, 0]]);
   // the cover swings open around the spine, and later closes again; its outer strips lag / lead a little so it flexes
   T('hinge', 'ry', [[OPEN0, 0], [OPEN1, -173.5], [CLOSE0, -173.5], [CLOSE1, 0]]);
   T('hinge', 'z',  [[OPEN0, 28.5], [OPEN1, 5.05], [CLOSE0, 5.05], [CLOSE1, 28.5]]);

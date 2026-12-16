@@ -41,6 +41,36 @@
 .zwc-main-banner .zwc-apps-link,
 .zwc-main-banner .zwc-apps-link .app-play-store { display: flex; justify-content: center; align-items: center; margin-left: auto; margin-right: auto; width: 100%; }
 
+/* ---------- ratings strip under the store badges (markup copied from index.html: "Why We're a User Favorite") ---------- */
+.zwc-main-banner .s3d-hero-rating { flex: none; width: 100%; box-sizing: border-box; padding: 0 12px; margin-top: clamp(12px, 2.6svh, 34px); }
+.s3d-hero-rating .zwc-rating-section h2 { margin-bottom: clamp(10px, 2.2svh, 26px); }
+.s3d-hero-rating .counter-star { color: #2f2f39; }
+/* no card behind the strip: a soft light halo keeps the dark text and logos readable where the footage turns to the dark table */
+.s3d-hero-rating .zwc-rating-section h2, .s3d-hero-rating .counter-star { text-shadow: 0 0 10px rgba(255,255,255,.85), 0 0 3px rgba(255,255,255,.7); }
+.s3d-hero-rating .zwc-rating-img img { filter: drop-shadow(0 0 5px rgba(255,255,255,.8)); }
+/* the page caps this heading at 657px (it wraps onto two lines below 1200px): keep it on one line in the hero from tablet widths up */
+@media (min-width: 768px) { .s3d-hero-rating .zwc-rating-section h2 { max-width: none; } }
+/* phones and small tablets: the page stacks every rating in one long column; in the hero keep it to a compact block
+   (three logos in one row, then the two badges) so the hero stays about one screen tall */
+@media (max-width: 767.98px) {
+  .zwc-main-banner .s3d-hero-rating { padding: 0 10px; }
+  .s3d-hero-rating .zwc-rating-section h2 { max-width: none; font-size: 20px; line-height: 1.2; padding: 0 8px; margin-bottom: 10px; }
+  .s3d-hero-rating .zwc-rating-section ul { max-width: 360px; padding: 0; justify-content: center; }
+  .s3d-hero-rating .zwc-rating-section ul li { margin: 0 6px 10px; }
+  .s3d-hero-rating .zwc-rating-img { min-height: 28px; }
+  .s3d-hero-rating .zwc-rating-section ul li img { max-width: 80px; height: auto; }
+  .s3d-hero-rating .zwc-rating-section ul li.playstore img { max-width: 96px; }
+  .s3d-hero-rating .stars-container { font-size: 16px; margin: 3px 0; }
+  .s3d-hero-rating .zwc-rating-content.zwc-badge img.zwc-batch-one,
+  .s3d-hero-rating .zwc-rating-content.zwc-badge img.zwc-batch-two { width: 62px; }
+}
+.s3d-hero-rating .zwc-rating-content.zwc-badge img.zwc-batch-one,
+.s3d-hero-rating .zwc-rating-content.zwc-badge img.zwc-batch-two { width: clamp(66px, 10svh, 101px); height: auto; }
+/* the hero grows if the strip needs more room (hero-fit.css fixes its height to the first screen, which would clip it on short windows) */
+@media (min-width: 1024px) {
+  .zwc-main-banner > .content-wrap { width: 100%; height: auto; min-height: max(440px, calc(100svh - var(--hdr, 143px))); }
+}
+
 /* ---------- buttons ---------- */
 .s3d-btn {
   display: inline-block; padding: 15px 30px; border-radius: 3px; border: 0;
@@ -258,7 +288,8 @@
 .txt-imag p { margin: 12px auto 0; font-size: max(14px, calc(17 * var(--u))); line-height: 1.55; max-width: 38em; }
 
 .s3d-spots { position: absolute; inset: 0; }
-.spot { position: absolute; left: max(20px, calc(50vw - 660 * var(--u))); right: calc(50vw + 340 * var(--u)); top: calc(50% - 130 * var(--u)); }
+/* side cards stay at least 400 design units from the centre: the open book's near edge reaches about 365 */
+.spot { position: absolute; left: auto; right: calc(50vw + 400 * var(--u)); width: min(max(300px, calc(330 * var(--u))), calc(50vw - 400 * var(--u) - 20px)); top: calc(50% - 130 * var(--u)); }
 .spot h3 { font-size: max(22px, calc(30 * var(--u))); line-height: 1.12; }
 .spot p { margin-top: 12px; font-size: max(14px, calc(15.5 * var(--u))); line-height: 1.55; }
 .spot .n { display: block; margin-bottom: 8px; font-family: var(--f-semi); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
@@ -271,7 +302,7 @@
 .txt-imag .in, .spot .in, .txt-priv .in {
   padding: max(14px, calc(20 * var(--u))) max(16px, calc(24 * var(--u)));
   border-radius: max(16px, calc(22 * var(--u)));
-  background: linear-gradient(135deg, rgba(255, 255, 255, .56) 0%, rgba(255, 255, 255, .30) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .15) 100%);
   -webkit-backdrop-filter: blur(20px) saturate(165%); backdrop-filter: blur(20px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, .62);
   box-shadow: 0 12px 34px rgba(36, 44, 64, .18), inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(255, 255, 255, .18);
@@ -279,7 +310,7 @@
 .txt-imag .in { display: inline-block; max-width: 100%; }
 
 /* where a card sits: a column (at-l / at-r) and a height (v0 / v1 / v2), picked at random by js/scroll3d.js */
-.spot.at-r { left: calc(50vw + 340 * var(--u)); right: max(20px, calc(50vw - 660 * var(--u))); }
+.spot.at-r { left: calc(50vw + 400 * var(--u)); right: auto; }
 .txt-priv.at-r { left: calc(50vw + 290 * var(--u)); right: max(20px, calc(50vw - 630 * var(--u))); }
 .spot.v0, .txt-priv.v0 { top: max(118px, calc(50% - 300 * var(--u))); }
 .spot.v1, .txt-priv.v1 { top: calc(50% - 150 * var(--u)); }
