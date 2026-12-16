@@ -318,13 +318,21 @@
 .txt-imag p { margin: 10px auto 0; font-size: max(13px, calc(16 * var(--u))); line-height: 1.45; max-width: 60em; font-family: var(--f-med); font-weight: 400; color: #121218; text-shadow: 0 0 2px rgba(255, 255, 255, .75); }
 
 .s3d-spots { position: absolute; inset: 0; }
-/* feature cards dock in two corners of the screen (see the sketch): the 1st, 3rd, 5th... top left, the 2nd, 4th, 6th... bottom right.
-   Each pops out of its corner (js/scroll3d.js, 'spot-*') and stays until the next card of that corner replaces it. */
-.spot { position: absolute; }
-.spot.at-tl { left: 0; top: var(--s3d-fix, 66px); width: max(230px, calc(340 * var(--u))); }
-.spot.at-br { right: 0; bottom: 0; width: max(190px, calc(285 * var(--u))); }   /* a little narrower, as in the sketch, so it clears the intro copy (600px at least) on short wide windows too */
-.spot.at-tl .in { transform-origin: 0 0; border-radius: 0 0 max(22px, calc(32 * var(--u))) 0; }
-.spot.at-br .in { transform-origin: 100% 100%; border-radius: max(22px, calc(32 * var(--u))) 0 0 0; }
+/* feature cards sit in the empty space beside the book, on the side of their icon and level with its row (js/scroll3d.js: at-l /
+   at-r, row0 / row1 / row2). Each pops out of the edge that faces the book and stays until the next card of that side replaces it. */
+.spot { position: absolute; width: max(190px, calc(290 * var(--u))); translate: 0 -50%; }
+.spot.at-l { left: max(12px, calc(28 * var(--u))); }
+.spot.at-r { right: max(12px, calc(28 * var(--u))); }
+.spot.row0 { top: calc(50% - 115 * var(--u)); }
+.spot.row1 { top: 50%; }
+.spot.row2 { top: calc(50% + 100 * var(--u)); }
+.spot .in { position: relative; }
+.spot.at-l .in { transform-origin: 100% 50%; }
+.spot.at-r .in { transform-origin: 0 50%; }
+/* a small notch on the book-facing edge points the card at its icon's side */
+.spot .in::after { content: ""; position: absolute; top: 50%; margin-top: -9px; width: 0; height: 0; border: 9px solid transparent; }
+.spot.at-l .in::after { left: 100%; border-left-color: var(--bg); border-right-width: 0; }
+.spot.at-r .in::after { right: 100%; border-right-color: var(--bg); border-left-width: 0; }
 .spot h3 { font-size: max(20px, calc(27 * var(--u))); line-height: 1.12; }
 .spot p { margin-top: 10px; font-size: max(13px, calc(15 * var(--u))); line-height: 1.5; }
 /* a short bar in the card's own accent colour above every title */
@@ -349,6 +357,12 @@
   background: var(--bg, #FBF1D8);
   box-shadow: 0 16px 38px rgba(70, 44, 24, .20), 0 2px 8px rgba(70, 44, 24, .10);
 }
+/* "Read more": the site's own a.btn-read (blue arrow link), in a deeper blue so it reads on the pastel tones */
+.spot .btn-read, .txt-priv .btn-read { margin-top: 12px; font-size: max(14px, calc(15 * var(--u))); color: #1D57C8; }
+.spot .btn-read::before, .txt-priv .btn-read::before { background: #1D57C8; }
+.spot .btn-read::after, .txt-priv .btn-read::after { border-color: #1D57C8; }
+.spot .btn-read:hover, .txt-priv .btn-read:hover { color: #123C8F; }
+.spot .btn-read:focus-visible, .txt-priv .btn-read:focus-visible { outline: 2px solid #1D57C8; outline-offset: 3px; border-radius: 3px; }
 .txt-priv h3::before { content: ""; display: block; width: 34px; height: 5px; border-radius: 3px; background: var(--ac); margin-bottom: 8px; }
 
 /* where the security card sits: a column (at-l / at-r) and a height (v0 / v1 / v2), picked at random by js/scroll3d.js */
@@ -375,6 +389,7 @@
 .is-mobile .s3d-stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none;
   background: linear-gradient(0deg, rgba(251, 243, 234, .74) 0%, rgba(251, 243, 234, .5) 55%, rgba(251, 243, 234, 0) 100%); }
 .is-mobile .spot .in, .is-mobile .txt-priv .in { padding: 14px 16px; border-radius: 18px; transform-origin: 50% 100%; }
+.is-mobile .spot .in::after { display: none; }
 .is-mobile .txt-imag { text-align: left; }
 .is-mobile .txt-imag h2 { font-size: 26px; text-shadow: none; }
 .is-mobile .txt-imag p { font-size: 15px; margin: 10px 0 0; max-width: none; text-shadow: none; }
@@ -383,6 +398,7 @@
 .is-mobile .spot h3 { font-size: 22px; }
 .is-mobile .spot h3::before { width: 30px; margin-bottom: 8px; }
 .is-mobile .spot p { font-size: 14.5px; margin-top: 8px; }
+.is-mobile .spot .btn-read, .is-mobile .txt-priv .btn-read { margin-top: 8px; font-size: 14px; }
 .is-mobile .endcol { position: absolute; left: 20px; right: 20px; bottom: calc(22px + var(--cta, 0px) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
 .is-mobile .endcol .txt { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto; }
 .is-mobile .txt-priv h3 { font-size: 18px; }
@@ -406,7 +422,7 @@
 .s3d-list .s3d-spots { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 28px; }
 .s3d-list .spot { position: static; }
 .s3d-list .in, .s3d-list .spot .in { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; display: block; }
-.s3d-list .spot h3::before { display: none; }
+.s3d-list .spot h3::before, .s3d-list .spot .in::after { display: none; }
 .s3d-list .spot h3 { font-size: 22px; }
 .s3d-list .spot p { font-size: 15px; }
 

@@ -67,16 +67,22 @@
     ['aimeeting', 'AI Meeting Notes', 'Notebook AI automatically transcribes your recordings and turns them into clear, structured notes you can actually use.', 100, 78],
     ['ainotebook', 'Notebook AI', 'Enhance your writing with Notebook’s advanced AI assistant with meaningful suggestions, grammar insights, and content generation.', 102, 92]
   ];
+  // where each card's "Read more" goes: the same Zoho Notebook pages the site's own menu and feature sections use
+  var FEAT_URL = {
+    stories: 'text-card.html', sketch: 'sketch-card.html', reminders: 'organize-your-thoughts.html', collaborate: 'share-and-collaborate.html',
+    palette: 'noteboards.html', voice: 'audio-card.html', scan: 'scan-documents.html', whiteboards: 'whiteboards.html',
+    clipper: 'web-clipper.html', search: 'search-your-notes.html', aimeeting: 'ai-transcription.html', ainotebook: 'ai/'
+  };
   var GRID_X = [466, 634, 802, 970], GRID_Y = [304, 456, 608];   // where the icons stand on the open book
   var TILT = [-3, 4, -2, 3, -4, 2, -3, 4, -2, 3, -4, 2];
   var STAND = 46;          // icons tip up by this much (= the rig's tilt) so they face the viewer
   var PAGE_Z = 36;         // icons start just above the pages (block top is z 26) and the wire loops (top z 38)
   var BASE_Y = 56;         // the icon's pivot / shadow sits this far below the middle of its cell
 
-  /* where each text card sits. Feature cards follow the sketch: the 1st, 3rd, 5th... dock in the top-left corner and the
-     2nd, 4th, 6th... in the bottom-right corner, so two cards are on screen at a time and each one is replaced by the next
-     card of its corner. Only the security card still picks a random slot (left or right column, one of three heights);
-     ?seed=7 repeats that pick. */
+  /* where each text card sits. A feature card sits on the side of the book its icon stands on (the two left columns of icons ->
+     the empty space on the left, the two right columns -> the right), level with the icon's row (top, middle or bottom of the
+     book). So two cards can be on screen at once, one per side, and the one for the newest icon is the bright one. Only the
+     security card picks a random slot (left or right column, one of three heights); ?seed=7 repeats that pick. */
   var seedM = /[?&]seed=(\d+)/.exec(location.search);
   var rnd = (function () {
     var a = seedM ? (+seedM[1] >>> 0) : ((Math.random() * 4294967296) >>> 0);
@@ -88,7 +94,7 @@
     };
   })();
   var SLOTS = [['l', 0], ['l', 1], ['l', 2], ['r', 0], ['r', 1], ['r', 2]];
-  var CORNER = function (i) { return i % 2 ? 'br' : 'tl'; };
+  var SIDE = function (i) { return (i % 4) < 2 ? 'l' : 'r'; };   // icon columns 0-1 stand left of the gutter, 2-3 right of it
   var PRIV = SLOTS[(rnd() * SLOTS.length) | 0];          // the security card too
   var privEl = $('#t-priv');
   if (privEl) privEl.className += ' at-' + PRIV[0] + ' v' + PRIV[1] + ' tone-4';
@@ -128,13 +134,20 @@
     rig.appendChild(el);
 
     var sp = document.createElement('div');
-    sp.className = 'txt spot at-' + CORNER(i) + ' tone-' + (i % 6);   // the tone cycles through the six pastel / nude colours
+    sp.className = 'txt spot at-' + SIDE(i) + ' row' + ((i / 4) | 0) + ' tone-' + (i % 6);   // the tone cycles through the six pastel / nude colours
     sp.id = 'spot-' + key;
     var inner = document.createElement('div');
     inner.className = 'in';
     var h3 = document.createElement('h3'); h3.textContent = f[1];
     var p = document.createElement('p'); p.textContent = f[2];
-    inner.appendChild(h3); inner.appendChild(p); sp.appendChild(inner);
+    inner.appendChild(h3); inner.appendChild(p);
+    var more = document.createElement('a');            // the site's own "Read more" link (a.btn-read), to this feature's page
+    more.className = 'btn-read';
+    more.href = 'https://www.zoho.com/notebook/' + FEAT_URL[key];
+    more.textContent = 'Read more';
+    more.setAttribute('aria-label', 'Read more about ' + f[1]);
+    inner.appendChild(more);
+    sp.appendChild(inner);
     spotsEl.appendChild(sp);
   });
 
@@ -252,21 +265,30 @@
     T(sid, 'tx', [[tin, 0], [tp, 14, 'o'], [ps, 14], [pe, dx, 'i']]);
     T(sid, 'ty', [[tin, 0], [tp, 12, 'o'], [ps, 12], [pe, dy, 'i']]);
 
-    // the card: it pops out of its corner with the icon (1st, 3rd... top left; 2nd, 4th... bottom right) and stays until the
-    // next card of that corner arrives; the last two leave together before the icons are pulled in
+    // the card: it pops out of the book-facing edge of its side as the icon appears and stays until the next card of that side
+    // arrives (within a pair of icons that is the next icon; after the pair, the next pair on that side). The card of the
+    // newest icon is the bright one: the card on the other side recedes to 55% while it waits. The last cards leave together
+    // before the icons are pulled in.
     var spot = 'spot-' + key;
-    var kx = CORNER(i) === 'tl' ? -1 : 1;                       // the way back into its corner
+    var kx = SIDE(i) === 'l' ? 1 : -1;                          // towards the book
     var cs = tin + .1;
-    var last = i + 2 >= FEATS.length;
-    var out = last ? 14.2 : tin + 1.8 - .17, olen = last ? .45 : .25;   // a replaced card is gone just as the next one starts to pop
-    T(spot, 'op', [[cs, 0], [cs + .2, 1, 'o'], [out, 1], [out + olen, 0]]);
-    T(spot, 'sc', [[cs, .45], [cs + .55, 1, 'b'], [out, 1], [out + olen, .8, 'i']]);
-    T(spot, 'tx', [[cs, 46 * kx], [cs + .55, 0, 'b'], [out, 0], [out + olen, 30 * kx, 'i']]);
-    T(spot, 'ty', [[cs, 46 * kx], [cs + .55, 0, 'b'], [out, 0], [out + olen, 30 * kx, 'i']]);
+    var nxt = i % 2 ? i + 3 : i + 1;                            // the next card on the same side
+    var last = nxt >= FEATS.length;
+    var out = last ? 14.2 : 3.7 + .9 * nxt + .1 - .27, olen = last ? .45 : .25;   // a replaced card is gone just as the next one starts to pop
+    var op = [[cs, 0], [cs + .2, 1, 'o']];
+    if (i % 2 && i + 1 < FEATS.length) {                        // second card of a pair: it recedes when the other side's pair begins
+      var ds = 3.7 + .9 * (i + 1) + .1;
+      op.push([ds, 1], [ds + .4, .55]);
+    }
+    op.push([out, op[op.length - 1][1]], [out + olen, 0]);
+    T(spot, 'op', op);
+    T(spot, 'sc', [[cs, .5], [cs + .55, 1, 'b'], [out, 1], [out + olen, .85, 'i']]);
+    T(spot, 'tx', [[cs, 50 * kx], [cs + .55, 0, 'b'], [out, 0], [out + olen, 30 * kx, 'i']]);
     // phones: one card at a time in the bottom panel, rising into place
-    T(spot, 'opM', [[tin + .1, 0], [tin + .4, 1, 'o'], [last ? 14.2 : tin + .65, 1], [last ? 14.6 : tin + .9, 0]]);
-    T(spot, 'tyM', [[tin + .1, 26], [tin + .4, 0, 'b'], [last ? 14.2 : tin + .65, 0], [last ? 14.6 : tin + .9, -14]]);
-    T(spot, 'scM', [[tin + .1, .94], [tin + .4, 1, 'b'], [last ? 14.2 : tin + .65, 1], [last ? 14.6 : tin + .9, .97]]);
+    var lastM = i === FEATS.length - 1;
+    T(spot, 'opM', [[tin + .1, 0], [tin + .4, 1, 'o'], [lastM ? 14.2 : tin + .65, 1], [lastM ? 14.6 : tin + .9, 0]]);
+    T(spot, 'tyM', [[tin + .1, 26], [tin + .4, 0, 'b'], [lastM ? 14.2 : tin + .65, 0], [lastM ? 14.6 : tin + .9, -14]]);
+    T(spot, 'scM', [[tin + .1, .94], [tin + .4, 1, 'b'], [lastM ? 14.2 : tin + .65, 1], [lastM ? 14.6 : tin + .9, .97]]);
   });
 
   // on the phone: the logo pops in once it has stopped spinning, then the copy follows
