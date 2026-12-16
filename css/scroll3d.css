@@ -297,7 +297,7 @@
 .icon { width: 150px; height: 120px; transform-origin: 50% 85%; will-change: transform, opacity; }
 .icon .bob { position: absolute; inset: 0; animation: s3d-float 3.6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.43s); }
 @keyframes s3d-float { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-6px); } }
-.ishadow { width: 124px; height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 40, 6, .34), rgba(70, 40, 6, .14) 60%, rgba(70, 40, 6, 0)); }
+.ishadow { width: 124px; height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 40, 6, .17), rgba(70, 40, 6, .07) 60%, rgba(70, 40, 6, 0)); }   /* half as strong as before */
 .icon img { position: absolute; display: block; }
 .icon b {
   position: absolute; left: 0; top: 98px; width: 150px; text-align: center;
@@ -355,7 +355,7 @@
   padding: max(16px, calc(22 * var(--u))) max(18px, calc(26 * var(--u)));
   border-radius: max(16px, calc(22 * var(--u)));
   background: var(--bg, #FBF1D8);
-  box-shadow: 0 16px 38px rgba(70, 44, 24, .20), 0 2px 8px rgba(70, 44, 24, .10);
+  box-shadow: 0 12px 30px rgba(70, 44, 24, .10), 0 2px 6px rgba(70, 44, 24, .05);
 }
 /* "Read more": the site's own a.btn-read (blue arrow link), in a deeper blue so it reads on the pastel tones */
 .spot .btn-read, .txt-priv .btn-read { margin-top: 12px; font-size: max(14px, calc(15 * var(--u))); color: #1D57C8; }
