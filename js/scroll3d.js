@@ -181,6 +181,9 @@
   // camera: the rig tilts like a table seen from above, then flattens to face the viewer
   T('rig', 'rx', [[OPEN0, 58], [3.2, 46], [PAN0, 46], [PAN1, 0]]);
   T('rig', 'rz', [[OPEN0, -28], [3.2, 0]]);
+  // the open book sits a little lower on the stage (clear of the copy at the top); it comes back to the middle as it closes and pans
+  var BOOK_DY = 60;
+  T('rig', 'ty', [[OPEN0, 0], [OPEN1, BOOK_DY], [PAN0, BOOK_DY], [PAN1, 0]]);
   // the cover swings open around the spine, and later closes again; its outer strips lag / lead a little so it flexes
   T('hinge', 'ry', [[OPEN0, 0], [OPEN1, -173.5], [CLOSE0, -173.5], [CLOSE1, 0]]);
   T('hinge', 'z',  [[OPEN0, 28.5], [OPEN1, 5.05], [CLOSE0, 5.05], [CLOSE1, 28.5]]);
@@ -325,7 +328,9 @@
       rz += Math.sin(now / 1900) * .4;
       ry = pxs * 3.2;
     }
-    var pre = mobile ? 'translateX(' + sample(M_PAN, t).toFixed(1) + 'px) scale3d(' + sample(M_ZOOM, t).toFixed(4) + ',' + sample(M_ZOOM, t).toFixed(4) + ',1) ' : '';
+    var pre = '';
+    if (mobile) pre = 'translateX(' + sample(M_PAN, t).toFixed(1) + 'px) scale3d(' + sample(M_ZOOM, t).toFixed(4) + ',' + sample(M_ZOOM, t).toFixed(4) + ',1) ';
+    else { var rty = get('rig', 'ty', t, 0); if (rty) pre = 'translateY(' + rty.toFixed(2) + 'px) '; }
     rig.style.transform = pre + 'rotateX(' + rx.toFixed(3) + 'deg) rotateZ(' + rz.toFixed(3) + 'deg)' + (ry ? ' rotateY(' + ry.toFixed(3) + 'deg)' : '');
 
     for (var n = 0; n < SCENE_IDS.length; n++) {
