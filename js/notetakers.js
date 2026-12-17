@@ -1,0 +1,94 @@
+/* "Made for all note-takers" (scroll3d.html): the polaroids drop in when the board scrolls into view; with a mouse each one tilts in 3D
+   towards the pointer; a tap/click (touch) or Enter/Space (keyboard) opens its thought bubble, a tap elsewhere or Escape closes it.
+   Hover and focus are handled in CSS.                                                                                                  */
+(function () {
+  'use strict';
+  var wrap = document.querySelector('.nt-wrap');
+  if (!wrap) return;
+  var cards = Array.prototype.slice.call(wrap.querySelectorAll('.nt-card'));
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var board = wrap.querySelector('.nt-board');
+  board.classList.add('nt-js');                         // from here the polaroids wait, invisible, for their turn
+  if (reduce || !('IntersectionObserver' in window)) {
+    board.classList.add('nt-in');
+  } else {
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { board.classList.add('nt-in'); io.disconnect(); }
+    }, { threshold: .2 });
+    io.observe(board);
+  }
+
+  // keep the bubble on screen: below the sticky header, inside the window's sides (it is moved by --dx / --dy, measured when it is about to open)
+  function topSafe() {
+    var el = document.elementFromPoint(window.innerWidth / 2, 4);
+    while (el && el !== document.body) {
+      var pos = getComputedStyle(el).position;
+      if (pos === 'fixed' || pos === 'sticky') return el.getBoundingClientRect().bottom + 12;
+      el = el.parentElement;
+    }
+    return 12;
+  }
+  // `scroll`: for a tap or the keyboard, scroll the page so the bubble fits above the header; for a mouse, move the bubble down instead
+  function place(card, scroll) {
+    var b = card.querySelector('.nt-bubble');
+    if (!b) return;
+    b.style.removeProperty('--dx'); b.style.removeProperty('--dy');
+    var r = card.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    var pz = parseFloat(getComputedStyle(b).getPropertyValue('--pz')) || 0;
+    var grow = b.offsetWidth * (pz / (900 - pz)) + 6;      // the pop swells the bubble around its tail
+    var growY = b.offsetHeight * (pz / (900 - pz)) + 4;
+    var left = r.left + b.offsetLeft - grow, right = r.left + b.offsetLeft + b.offsetWidth + grow, top = r.top + b.offsetTop - growY;
+    var dy = Math.max(0, topSafe() - top);
+    var dx = left < 4 ? 4 - left : right > vw - 4 ? (vw - 4) - right : 0;
+    if (dy && scroll) window.scrollBy({ top: -Math.round(dy), behavior: reduce ? 'auto' : 'smooth' });
+    else if (dy) b.style.setProperty('--dy', Math.round(dy) + 'px');
+    if (dx) b.style.setProperty('--dx', Math.round(dx) + 'px');
+  }
+  cards.forEach(function (card) {
+    card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' || e.pointerType === 'pen') place(card, false); });
+    card.addEventListener('focusin', function () { if (card.matches(':focus-visible')) place(card, true); });
+  });
+
+  // open / close by tap. A mouse uses hover instead, and the keyboard uses focus (both are CSS); Escape closes whatever is showing.
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  function closeAll(except) { cards.forEach(function (c) { if (c !== except) c.classList.remove('is-open'); }); }
+  cards.forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      if (fine.matches) return;
+      e.stopPropagation();
+      var open = !card.classList.contains('is-open');
+      closeAll(card);
+      if (open) place(card, true);
+      card.classList.toggle('is-open', open);
+    });
+  });
+  document.addEventListener('click', function () { closeAll(null); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    closeAll(null);
+    if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('nt-card')) document.activeElement.blur();
+  });
+
+  // pointer tilt: only for a real mouse, never for touch or reduced motion
+  if (reduce || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  cards.forEach(function (card) {
+    var raf = 0, px = 0, py = 0;
+    function apply() {
+      raf = 0;
+      card.style.setProperty('--rx', (-py * 12).toFixed(2) + 'deg');
+      card.style.setProperty('--ry', (px * 14).toFixed(2) + 'deg');
+    }
+    card.addEventListener('pointermove', function (e) {
+      var r = card.getBoundingClientRect();
+      px = Math.max(-.5, Math.min(.5, (e.clientX - r.left) / r.width - .5));
+      py = Math.max(-.5, Math.min(.5, (e.clientY - r.top) / r.height - .5));
+      card.classList.add('is-tilting');
+      if (!raf) raf = requestAnimationFrame(apply);
+    });
+    card.addEventListener('pointerleave', function () {
+      card.classList.remove('is-tilting');
+      card.style.removeProperty('--rx'); card.style.removeProperty('--ry');
+    });
+  });
+})();
