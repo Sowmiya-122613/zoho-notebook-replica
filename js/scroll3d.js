@@ -185,7 +185,8 @@
   function T(id, prop, kf) { (TR[id] = TR[id] || {})[prop] = kf; }
   // props: op opacity, tx/ty translate (design px), z translateZ, rx/ry 3D rotation (deg),
   //        rot flat rotation (deg, counter-clockwise), sc uniform scale
-  var STEP = { parts: 1, phone: 1, lb1: 1, flw: 1 };   // on/off only (these keep their 3D, so they cannot be faded)
+  // on/off only: these keep their 3D, so they cannot be faded; the left-hand stack must never be seen half see-through either, so it all comes and goes in one instant
+  var STEP = { parts: 1, phone: 1, lb1: 1, flw: 1, leftBack: 1, edgeLBb: 1, edgeLBl: 1, edgeBL: 1, edgeBLl: 1 };
 
   // key moments
   var OPEN0 = .8, OPEN1 = 2.8;                         // the cover swings open
@@ -221,7 +222,7 @@
   T('phoneShadow', 'tx', [[PAN0, 0], [PAN1, PAN_X]]);
   T('phoneShadow', 'op', [[SWAP + .2, 0], [SPIN1, 1]]);
   T('phoneShadow', 'sc', [[SWAP + .2, .5], [SPIN1, 1, 'o']]);
-  T('shadowL', 'op', [[1.7, 0], [1.95, 1, 'l'], [16.85, 1], [17.15, 0]]);
+  T('shadowL', 'op', [[1.82, 0], [2.1, 1, 'l'], [16.7, 1], [17.0, 0]]);   // the soft shadow under the left half: starts with it, is gone with it
   // phones only: pan + zoom so the closed book sits in the middle of a narrow screen
   var M_PAN = [[OPEN0, -118], [3.2, 0]];
   var M_ZOOM = [[OPEN0, .74], [3.2, 1]];
@@ -236,9 +237,10 @@
   T('flip', 'ry', [[2.5, -6.5], [3.6, -173.5]]);
   T('flip2', 'ry', [[2.5, 3.5], [2.95, 18], [3.3, 13], [3.6, -3.5]]);
   T('flip3', 'ry', [[2.5, 2.5], [2.95, 13], [3.3, 9], [3.6, -2.5]]);
-  // the left-hand pages appear as the cover opens and tuck away as it closes
+  // the left-hand pages (back cover, page block and their edges) appear, solid, the moment the cover stands upright while it opens, and are gone the same way as it
+  // comes back down; never faded, so no see-through slab shows beside the cover
   ['leftBack', 'edgeLBb', 'edgeLBl', 'lb1', 'edgeBL', 'edgeBLl']
-    .forEach(function (id) { T(id, 'op', [[1.7, 0], [1.95, 1, 'l'], [16.85, 1], [17.15, 0]]); });
+    .forEach(function (id) { T(id, 'op', [[1.82, 0], [1.83, 1], [17.0, 1], [17.01, 0]]); });
 
   // twelve icons: each pops up and stands on the page one by one (with its caption, description and a
   // shadow on the page), floats there, then is pulled into the gutter with a swirl as the book closes
@@ -293,13 +295,6 @@
   // the opening line sits on the blank wall beside the closed notebook and is gone with the first bit of scroll (it drifts up as it fades)
   T('t-hero', 'op', [[0, 1], [.45, 0, 'l']]);
   T('t-hero', 'ty', [[0, 0], [.45, -22, 'o']]);
-  // the intro copy (no card) sits under the notebook for as long as the book is open: it is not there while the book is still closed
-  // before the scroll starts, comes in as the cover begins to swing open, and fades as the cover closes
-  T('t-imag', 'op', [[OPEN0, 0], [OPEN0 + .8, 1, 'o'], [CLOSE0, 1], [CLOSE0 + .8, 0]]);
-  T('t-imag', 'ty', [[OPEN0, 16], [OPEN0 + .8, 0, 'o'], [CLOSE0, 0], [CLOSE0 + .8, 10]]);
-  // phones: the feature cards use the same slot at the bottom, so there the intro copy shows whenever no card is up
-  T('t-imag', 'opM', [[OPEN0, 0], [OPEN0 + .7, 1, 'o'], [3.3, 1], [3.7, 0], [14.6, 0], [15.0, 1, 'o'], [CLOSE0, 1], [CLOSE0 + .8, 0]]);
-  T('t-imag', 'tyM', [[OPEN0, 16], [OPEN0 + .7, 0, 'o'], [3.3, 0], [3.7, -16], [14.6, 16], [15.0, 0, 'o'], [CLOSE0, 0], [CLOSE0 + .8, 10]]);
   // next scroll step, security: once the logo has settled it slides down and the shield pops in above it, on the phone screen
   T('logo', 'ty', [[21.0, 0], [21.8, 54, 'o']]);
   T('shield', 'op', [[21.1, 0], [21.6, 1, 'o']]);
@@ -344,7 +339,7 @@
     var el = document.getElementById(id);
     if (el) { items[id] = el; SCENE_IDS.push(id); }
   });
-  var textIds = ['t-hero', 't-imag', 't-priv', 't-final'].concat(FEATS.map(function (f) { return 'spot-' + f[0]; }));
+  var textIds = ['t-hero', 't-priv', 't-final'].concat(FEATS.map(function (f) { return 'spot-' + f[0]; }));
   var texts = {};
   textIds.forEach(function (id) { var w = document.getElementById(id); texts[id] = { wrap: w, inn: w.querySelector('.in') }; });
   var hint = $('#hint'), coilsEl = $('#coils'), phoneEl = $('#phone'), partsEl = $('#parts');
@@ -495,8 +490,8 @@
     root.classList.add('s3d-static');
     var list = document.createElement('section');
     list.className = 's3d-list';
-    texts['t-hero'].static = true;                    // the opening line is only for the animated story (the heading is in the list below)
-    ['t-imag'].forEach(function (id) { list.appendChild(texts[id].wrap); texts[id].static = true; });
+    list.appendChild(texts['t-hero'].wrap);            // the opening line (the only copy of it) becomes the first block of the plain list, off its stamp
+    texts['t-hero'].static = true;
     list.appendChild(spotsEl);
     FEATS.forEach(function (f) { texts['spot-' + f[0]].static = true; });
     track.parentNode.insertBefore(list, track);

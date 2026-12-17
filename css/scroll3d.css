@@ -321,11 +321,6 @@
   background: url(../images/scroll3d/stamp.webp) 0 0 / 100% 100% no-repeat; }
 .txt-hero .hh { font-family: var(--f-bold); font-weight: 400; color: var(--ink); font-size: max(17px, 6.1cqw); line-height: 1.1; text-wrap: balance; }
 .txt-hero .hp { margin: 2.2cqw 0 0; font-family: var(--f-med); font-weight: 400; color: var(--ink); font-size: max(10.5px, 2.8cqw); line-height: 1.42; }
-.s3d-static .txt-hero { display: none; }
-.txt-imag { left: 50%; top: calc(50% + 318 * var(--u)); width: min(max(calc(800 * var(--u)), 600px), 92vw); text-align: center; margin-left: 0; translate: -50% 0; }
-/* the intro copy has no card: it sits on the table under the notebook the whole time the book is in view, and fades as the cover closes (js/scroll3d.js, 't-imag') */
-.txt-imag h2 { font-size: max(20px, calc(36 * var(--u))); line-height: 1.12; text-shadow: 0 0 2px rgba(255, 255, 255, .7); }
-.txt-imag p { margin: 10px auto 0; font-size: max(13px, calc(16 * var(--u))); line-height: 1.45; max-width: 60em; font-family: var(--f-med); font-weight: 400; color: #121218; text-shadow: 0 0 2px rgba(255, 255, 255, .75); }
 
 .s3d-spots { position: absolute; inset: 0; }
 /* feature cards sit in the empty space beside the book, on the side of their icon and level with its row (js/scroll3d.js: at-l /
@@ -406,9 +401,6 @@
 .is-mobile .txt-hero .hp { font-size: 3.55cqw; margin-top: 2cqw; }
 @container (max-width: 279px) { .is-mobile .txt-hero .hh { font-size: 7.8cqw; } .is-mobile .txt-hero .hp { display: none; } }   /* a short phone: no room for the text, only the heading */
 @media (max-height: 480px) { .is-mobile .txt-hero { display: none; } }   /* a phone on its side has no room for it */
-.is-mobile .txt-imag { text-align: left; }
-.is-mobile .txt-imag h2 { font-size: 26px; text-shadow: none; }
-.is-mobile .txt-imag p { font-size: 15px; margin: 10px 0 0; max-width: none; text-shadow: none; }
 .is-mobile .s3d-btn { padding: 13px 22px; font-size: 14px; }
 .is-mobile .spot { right: 20px; left: 20px; }
 .is-mobile .spot h3 { font-size: 22px; }
@@ -433,8 +425,11 @@
   padding: 72px max(24px, calc(50% - 560px)) 48px; }
 .s3d-list * { box-sizing: border-box; }
 .s3d-list .txt { position: static; translate: none; width: auto; }
-.s3d-list .txt-imag { text-align: left; margin-bottom: 40px; }
-.s3d-list .txt-imag p { margin-left: 0; }
+/* the opening line in the plain list: no stamp, just the heading and text on the cream page */
+.s3d-list .txt-hero { display: block; rotate: none; aspect-ratio: auto; filter: none; container-type: normal; text-align: left; margin-bottom: 40px; }
+.s3d-list .txt-hero .in { position: static; padding: 0; }
+.s3d-list .txt-hero .hh { font-size: 32px; line-height: 1.12; }
+.s3d-list .txt-hero .hp { font-size: 15px; line-height: 1.45; margin: 10px 0 0; max-width: 60em; }
 .s3d-list .s3d-spots { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 28px; }
 .s3d-list .spot { position: static; }
 .s3d-list .in, .s3d-list .spot .in { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; display: block; }
