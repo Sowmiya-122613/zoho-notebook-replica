@@ -1,0 +1,119 @@
+/* "Note. The cards." as a ruled notebook page with sticky notes scattered over it (replaces the slider on scroll3d.html).
+   The notes are real cut-outs of a sticky-note photo (images/pinboard/*.webp, transparent edges, their own shading and curled
+   corners). The 3D feel comes from: a soft two-layer shadow that follows each note's outline, a slight random tilt on the
+   page, a perspective tilt that follows the pointer, and a lift on hover. Above 1000px the notes are scattered by hand
+   (percent positions on a fixed-ratio page); below that they flow in 2 columns, then 1, keeping the same tilts.            */
+
+.zwc-ctn-main .pin-wrap { container: pin / inline-size; max-width: 1180px; margin: 56px auto 0; }
+
+/* ---------- the page: white paper, blue rules, pink margin line, punched holes (colours measured from the reference) ---------- */
+.pin-board {
+  --gap: clamp(30px, 4.6cqw, 54px);                 /* distance between rules */
+  position: relative; isolation: isolate;
+  border-radius: 14px; background: #fff;
+  padding: calc(var(--gap) * 1.4) 10px 36px 38px;
+  box-shadow: 0 1px 0 rgba(30, 50, 80, .05), 0 22px 44px -16px rgba(30, 50, 90, .30), 0 3px 8px rgba(30, 50, 90, .10);
+}
+.pin-board::before {                                  /* the rules */
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; top: calc(var(--gap) * 1.05);
+  border-radius: 0 0 14px 14px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent calc(100% - 2px), #86c2e7 0) 0 0 / 100% var(--gap) repeat-y;
+}
+.pin-board::after {                                   /* the margin line */
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 28px; width: 2px; pointer-events: none;
+  background: #ed68b7; opacity: .85;
+}
+.pin-hole {
+  position: absolute; left: 3.4%; width: clamp(14px, 1.9cqw, 22px); aspect-ratio: 1; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle at 50% 30%, #c5d0dc 0, #e7edf3 70%);
+  box-shadow: inset 0 2px 4px rgba(20, 30, 50, .32), 0 1px 0 #fff;
+}
+.pin-hole.h1 { top: 16%; } .pin-hole.h2 { top: 50%; } .pin-hole.h3 { top: 84%; }
+
+/* ---------- the notes ---------- */
+.pin-notes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 26px 22px; }
+.pin-note {
+  --r: 0deg; position: relative; width: min(300px, 92%); rotate: calc(var(--r) * .8); z-index: var(--z, 1);
+  transition: rotate .4s cubic-bezier(.2, .8, .2, 1);
+}
+.pin-note:nth-child(even) { justify-self: end; margin-top: 18px; }
+.pin-note:nth-child(odd) { justify-self: start; }
+
+.pin-card {
+  position: relative; transform-style: preserve-3d; will-change: transform;
+  transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateZ(var(--tz, 0px));
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+.pin-card.is-tilting { transition: transform .1s linear; }
+.pin-paper {
+  display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none;
+  filter: drop-shadow(0 2px 2px rgba(28, 40, 66, .22)) drop-shadow(0 12px 13px rgba(28, 40, 66, .15));
+  transition: filter .45s cubic-bezier(.2, .8, .2, 1);
+}
+/* lifted: straighter, nearer, with a longer softer shadow */
+.pin-note:hover, .pin-note:focus-within { z-index: 30; rotate: calc(var(--r) * .3); }
+.pin-note:hover .pin-card, .pin-note:focus-within .pin-card { --tz: 34px; }
+.pin-note:hover .pin-paper, .pin-note:focus-within .pin-paper {
+  filter: drop-shadow(0 6px 5px rgba(28, 40, 66, .22)) drop-shadow(0 26px 26px rgba(28, 40, 66, .20));
+}
+
+/* ---------- the text on a note ---------- */
+.pin-text { position: absolute; inset: 14% 9% 6% 10%; display: flex; flex-direction: column; align-items: flex-start; color: #1b1b1f; }
+.pin-head { display: flex; align-items: center; gap: 4px; }
+.pin-text .zwc-nc-icon { flex: none; transform: scale(.8); transform-origin: left center; margin-right: -4px; }
+.pin-text > * { flex-shrink: 0; }
+.pin-text .zwc-nc-title { margin: 0; font-size: 21px; line-height: 1.2; }
+.pin-text p { margin: 6px 0 0; font-size: 14px; line-height: 1.36; color: #2a2a30; }
+.pin-text a.btn-read { margin-top: auto; padding-top: 6px; color: #111; font-family: var(--zf-primary-medium); font-size: 15px; }
+.pin-text a.btn-read:focus-visible { outline: 2px solid #1D57C8; outline-offset: 4px; border-radius: 3px; }
+
+/* ---------- 2 columns on tablets ---------- */
+@container pin (min-width: 520px) {
+  .pin-board { padding: calc(var(--gap) * 1.5) 20px 44px 64px; }
+  .pin-board::after { left: 44px; }
+  .pin-text { inset: 15% 9% 7% 11%; }
+  .pin-notes { grid-template-columns: 1fr 1fr; }
+  .pin-note { width: min(300px, 100%); }
+  .pin-note:nth-child(odd), .pin-note:nth-child(even) { justify-self: center; margin-top: 0; }
+  .pin-note:nth-child(even) { margin-top: 34px; }
+}
+
+/* ---------- 3 columns on small laptops and large tablets (the seventh note sits in the middle of the last row) ---------- */
+@container pin (min-width: 780px) {
+  .pin-notes { grid-template-columns: repeat(3, 1fr); gap: 22px 10px; }
+  .pin-note { width: min(270px, 100%); }
+  .pin-note:nth-child(even) { margin-top: 0; }
+  .pin-note:nth-child(3n + 2) { margin-top: 36px; }
+  .pin-note:last-child:nth-child(3n + 1) { grid-column: 2; margin-top: 8px; }
+  .pin-text .zwc-nc-title { font-size: 20px; }
+  .pin-text p { font-size: 14px; }
+}
+
+/* ---------- desktop: scattered by hand on a fixed-ratio page; text scales with the page ---------- */
+@container pin (min-width: 1000px) {
+  .pin-board { aspect-ratio: 1180 / 690; padding: 0; }
+  .pin-board::after { left: 10%; }
+  .pin-text { inset: 15% 10% 8% 11%; }
+  .pin-notes { display: block; position: absolute; inset: 0; }
+  .pin-note, .pin-note:nth-child(odd), .pin-note:nth-child(even) {
+    position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1cqw);
+    margin: 0; rotate: var(--r);
+  }
+  .pin-note:hover, .pin-note:focus-within { rotate: calc(var(--r) * .3); }
+  .pin-text .zwc-nc-title { font-size: clamp(18px, 1.95cqw, 24px); }
+  .pin-text p { font-size: clamp(13px, 1.3cqw, 15.5px); margin-top: .5cqw; }
+  .pin-text a.btn-read { font-size: clamp(14px, 1.3cqw, 16px); }
+}
+
+/* ---------- the notes stick on, one after another, when the page scrolls into view ---------- */
+.pin-js:not(.is-in) .pin-note { opacity: 0; }
+@keyframes pin-stick {
+  from { opacity: 0; scale: 1.28; translate: 0 -30px; rotate: calc(var(--r) + 9deg); }
+  to   { opacity: 1; scale: 1;    translate: 0 0;     rotate: var(--r); }
+}
+.pin-js.is-in .pin-note { animation: pin-stick .75s cubic-bezier(.2, 1.25, .35, 1) backwards; animation-delay: calc(var(--i, 0) * 110ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-js.is-in .pin-note { animation: none; }
+  .pin-card, .pin-paper, .pin-note { transition: none; }
+}
