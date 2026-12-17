@@ -74,7 +74,7 @@
    Two shapes (bubble-a: round, bubble-b: a slightly tilted rectangle), both with the tail at the lower left; a mirrored one has it at the
    lower right. --tip is how far along the bottom edge the tail's tip is, and the bubble is placed so that the tip lands on the head. */
 .nt-bubble {
-  --pz: 70px; --bw: 150%; --ar: 616 / 427; --img: url(../images/notetakers/bubble-a.webp); --tip: .2127;
+  --pz: 70px; --bw: 120%; --ar: 616 / 427; --img: url(../images/notetakers/bubble-a.webp); --tip: .2127;
   --ts: 10%; --te: 8%; --tt: 14%; --tb: 26%; --rot: 0deg;                       /* text box: inset on the tail side / the far side / top / bottom */
   --fx: 1; --ax: var(--bl); --lft: calc(var(--ax) - 2% - var(--tip) * var(--bw)); --rgt: auto; --tl: var(--ts); --tr: var(--te); --org: calc(var(--tip) * 100%) 100%;
   position: absolute; z-index: 5; left: var(--lft); right: var(--rgt); bottom: calc(var(--bb) + 2%); width: var(--bw); aspect-ratio: var(--ar);
@@ -83,7 +83,7 @@
   transform: perspective(900px) translateZ(0) rotateX(32deg) rotateY(calc(var(--fx) * -30deg)) scale(.12);
   transition: opacity .16s ease, transform .35s cubic-bezier(.5, 0, .75, 0), visibility 0s .35s;
 }
-.nt-bubble.is-b { --ar: 548 / 324; --img: url(../images/notetakers/bubble-b.webp); --tip: .1095; --ts: 12%; --te: 8%; --tt: 18%; --tb: 36%; --rot: -3deg; }
+.nt-bubble.is-b { --ar: 548 / 324; --img: url(../images/notetakers/bubble-b.webp); --tip: .1095; --ts: 12%; --te: 8%; --tt: 16%; --tb: 34%; --rot: -3deg; }
 .nt-bubble.is-flip {
   --fx: -1; --ax: var(--br); --lft: auto; --rgt: calc(var(--ax) - 2% - var(--tip) * var(--bw)); --tl: var(--te); --tr: var(--ts); --org: calc((1 - var(--tip)) * 100%) 100%;
 }
@@ -103,7 +103,7 @@
 .nt-bubble::after  { z-index: -1; background: #959db6; transform: scaleX(var(--fx)) translate(calc(var(--fx) * 4.5px), 5.5px); }
 .nt-text {
   position: absolute; left: var(--tl); right: var(--tr); top: var(--tt); bottom: var(--tb); margin: 0; display: flex; align-items: center; justify-content: center;
-  text-align: center; font-size: clamp(11.5px, 3.8cqw, 15px); line-height: 1.3; color: #202028; transform: rotate(calc(var(--rot) * var(--fx)));
+  text-align: center; font-size: clamp(10.5px, 3.8cqw, 15px); line-height: 1.3; color: #202028; transform: rotate(calc(var(--rot) * var(--fx)));
 }
 
 /* ---------- arriving: the polaroids drop onto the page one after another ---------- */
@@ -123,7 +123,7 @@
   /* the bubble is nearly as wide as the screen here, so the side is chosen by where the head is: heads in the right half (cards 1-3) open to the left */
   .nt-card:nth-child(n+4) .nt-bubble { --fx: 1; --ax: var(--bl); --lft: calc(var(--ax) - 2% - var(--tip) * var(--bw)); --rgt: auto; --tl: var(--ts); --tr: var(--te); --org: calc(var(--tip) * 100%) 100%; }
   .nt-card:nth-child(-n+3) .nt-bubble { --fx: -1; --ax: var(--br); --lft: auto; --rgt: calc(var(--ax) - 2% - var(--tip) * var(--bw)); --tl: var(--te); --tr: var(--ts); --org: calc((1 - var(--tip)) * 100%) 100%; }
-  .nt-bubble { --bw: min(380px, 140%); --pz: 30px; }
+  .nt-bubble { --bw: min(310px, 115%); --pz: 30px; }
   .nt-name { font-size: clamp(13px, 2.9cqw, 18px); }
   .nt-js .nt-card { translate: 0 46px; }
   .nt-js.nt-in .nt-card { translate: 0 0; }
@@ -133,7 +133,7 @@
   .nt-card, .nt-card:nth-child(5) { width: min(290px, 78%); grid-column: auto; }
   .nt-card:nth-child(odd) { justify-self: start; margin-left: 6%; }
   .nt-card:nth-child(even) { justify-self: end; margin-right: 6%; }
-  .nt-bubble { --bw: min(330px, calc(100vw - 24px)); --pz: 0px; }
+  .nt-bubble { --bw: min(300px, calc(100vw - 40px)); --pz: 0px; }
   .nt-name { font-size: clamp(14px, 4.6cqw, 18px); }
 }
 
