@@ -290,6 +290,9 @@
   T('logo', 'sc', [[19.7, .6], [20.4, 1, 'b']]);
 
   // text (only the inner element is animated; the wrapper's position comes from CSS)
+  // the opening line sits on the blank wall beside the closed notebook and is gone with the first bit of scroll (it drifts up as it fades)
+  T('t-hero', 'op', [[0, 1], [.45, 0, 'l']]);
+  T('t-hero', 'ty', [[0, 0], [.45, -22, 'o']]);
   // the intro copy (no card) sits under the notebook for as long as the book is open: it is not there while the book is still closed
   // before the scroll starts, comes in as the cover begins to swing open, and fades as the cover closes
   T('t-imag', 'op', [[OPEN0, 0], [OPEN0 + .8, 1, 'o'], [CLOSE0, 1], [CLOSE0 + .8, 0]]);
@@ -341,7 +344,7 @@
     var el = document.getElementById(id);
     if (el) { items[id] = el; SCENE_IDS.push(id); }
   });
-  var textIds = ['t-imag', 't-priv', 't-final'].concat(FEATS.map(function (f) { return 'spot-' + f[0]; }));
+  var textIds = ['t-hero', 't-imag', 't-priv', 't-final'].concat(FEATS.map(function (f) { return 'spot-' + f[0]; }));
   var texts = {};
   textIds.forEach(function (id) { var w = document.getElementById(id); texts[id] = { wrap: w, inn: w.querySelector('.in') }; });
   var hint = $('#hint'), coilsEl = $('#coils'), phoneEl = $('#phone'), partsEl = $('#parts');
@@ -438,6 +441,8 @@
     stage.style.setProperty('--u', sc.toFixed(4) + 'px');
     stage.style.setProperty('--sy', sy.toFixed(1) + 'px');
     ku = Math.max(.6, sc);
+    // phones: the opening stamp (t-hero) sits on the wall above the closed notebook, so it is sized to the room there: its bottom edge, in px
+    stage.style.setProperty('--hbot', (vh / 2 + sy - 135 * sc - 10).toFixed(1) + 'px');
     // real header height (hero fills the rest of the first screen) and the fixed bottom bar the mobile menu adds
     var hdrEl = document.querySelector('header'), ctaEl = document.querySelector('.z-bottom-cta-menu');
     root.style.setProperty('--s3d-hdr', (hdrEl ? hdrEl.getBoundingClientRect().height : 0).toFixed(1) + 'px');
@@ -490,6 +495,7 @@
     root.classList.add('s3d-static');
     var list = document.createElement('section');
     list.className = 's3d-list';
+    texts['t-hero'].static = true;                    // the opening line is only for the animated story (the heading is in the list below)
     ['t-imag'].forEach(function (id) { list.appendChild(texts[id].wrap); texts[id].static = true; });
     list.appendChild(spotsEl);
     FEATS.forEach(function (f) { texts['spot-' + f[0]].static = true; });

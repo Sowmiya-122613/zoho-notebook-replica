@@ -41,6 +41,17 @@
     var left = r.left + b.offsetLeft - grow, right = r.left + b.offsetLeft + b.offsetWidth + grow, top = r.top + b.offsetTop - growY;
     var dy = Math.max(0, topSafe() - top);
     var dx = left < 4 ? 4 - left : right > vw - 4 ? (vw - 4) - right : 0;
+    // Not enough room above the head (the card is near the top of the window), so the bubble would be pushed down by --dy. In the scattered layout that
+    // puts it on the face of the person it belongs to; there it moves to the side instead, far enough for its body to clear the head and hair, tail towards them.
+    // A card with several people (data-group) has faces all over it, so there the bubble moves clear of the whole card, tail towards it.
+    if (dy > 14 && !scroll && wrap.clientWidth >= 1000) {
+      var flipped = b.classList.contains('is-flip'), bw = b.offsetWidth, tip = parseFloat(getComputedStyle(b).getPropertyValue('--tip')) || 0;
+      var bl = r.left + b.offsetLeft, tipX = flipped ? bl + bw - tip * bw : bl + tip * bw;      // the tail's tip is on the head
+      var half = r.width * .18 + 8;                                                              // half the head and hair, with a little air
+      var side = card.hasAttribute('data-group') ? (flipped ? (r.left - 24) - right : (r.right + 24) - left)
+        : flipped ? (tipX - half) - right : (tipX + half) - left;                                 // body wholly to the left (tail on its right) / to the right
+      dx = flipped ? Math.max(side, 4 - left) : Math.min(side, (vw - 4) - right);               // as far as the window allows, if the side is short of room
+    }
     if (dy && scroll) window.scrollBy({ top: -Math.round(dy), behavior: reduce ? 'auto' : 'smooth' });
     else if (dy) b.style.setProperty('--dy', Math.round(dy) + 'px');
     if (dx) b.style.setProperty('--dx', Math.round(dx) + 'px');

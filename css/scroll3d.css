@@ -312,6 +312,16 @@
 .txt h1, .txt h2, .txt h3 { margin: 0; font-family: var(--f-bold); font-weight: 400; color: var(--ink); }
 .txt p, .spot p { margin: 0; color: #2F2F39; }   /* a bit darker than --mute: the copy now sits straight on the footage */
 
+/* the opening copy: a blank postage stamp (images/scroll3d/stamp.webp, cut out of its black surround) stuck on the empty wall to the left of the closed notebook,
+   above the cup, with the heading and text on it; js/scroll3d.js ('t-hero') fades it out with the first bit of scroll. The stamp is the background of .in (which the script
+   fades). The stamp is its own size container: the type is set in cqw so heading and text keep their proportions whatever size the stamp is. */
+.txt-hero { left: max(24px, calc(50vw - 680 * var(--u))); top: calc(50% - 340 * var(--u)); width: min(max(calc(520 * var(--u)), 360px), calc(50vw - 94 * var(--u) - 40px));
+  aspect-ratio: 725 / 465; rotate: -3deg; container-type: inline-size; filter: drop-shadow(0 10px 12px rgba(30, 32, 50, .28)); }
+.txt-hero .in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 11% 12.5%;
+  background: url(../images/scroll3d/stamp.webp) 0 0 / 100% 100% no-repeat; }
+.txt-hero .hh { font-family: var(--f-bold); font-weight: 400; color: var(--ink); font-size: max(17px, 6.1cqw); line-height: 1.1; text-wrap: balance; }
+.txt-hero .hp { margin: 2.2cqw 0 0; font-family: var(--f-med); font-weight: 400; color: var(--ink); font-size: max(10.5px, 2.8cqw); line-height: 1.42; }
+.s3d-static .txt-hero { display: none; }
 .txt-imag { left: 50%; top: calc(50% + 318 * var(--u)); width: min(max(calc(800 * var(--u)), 600px), 92vw); text-align: center; margin-left: 0; translate: -50% 0; }
 /* the intro copy has no card: it sits on the table under the notebook the whole time the book is in view, and fades as the cover closes (js/scroll3d.js, 't-imag') */
 .txt-imag h2 { font-size: max(20px, calc(36 * var(--u))); line-height: 1.12; text-shadow: 0 0 2px rgba(255, 255, 255, .7); }
@@ -390,6 +400,12 @@
   background: linear-gradient(0deg, rgba(251, 243, 234, .74) 0%, rgba(251, 243, 234, .5) 55%, rgba(251, 243, 234, 0) 100%); }
 .is-mobile .spot .in, .is-mobile .txt-priv .in { padding: 14px 16px; border-radius: 18px; transform-origin: 50% 100%; }
 .is-mobile .spot .in::after { display: none; }
+.is-mobile .txt-hero { --w: min(320px, 86vw, calc((var(--hbot, 220px) - 16px) / .641)); left: 20px; right: auto; bottom: auto; width: var(--w); top: calc(var(--hbot, 220px) - var(--w) * .641); }
+.is-mobile .txt-hero .in { padding: 9% 10%; }
+.is-mobile .txt-hero .hh { font-size: 6.9cqw; }
+.is-mobile .txt-hero .hp { font-size: 3.55cqw; margin-top: 2cqw; }
+@container (max-width: 279px) { .is-mobile .txt-hero .hh { font-size: 7.8cqw; } .is-mobile .txt-hero .hp { display: none; } }   /* a short phone: no room for the text, only the heading */
+@media (max-height: 480px) { .is-mobile .txt-hero { display: none; } }   /* a phone on its side has no room for it */
 .is-mobile .txt-imag { text-align: left; }
 .is-mobile .txt-imag h2 { font-size: 26px; text-shadow: none; }
 .is-mobile .txt-imag p { font-size: 15px; margin: 10px 0 0; max-width: none; text-shadow: none; }
