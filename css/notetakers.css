@@ -5,7 +5,7 @@
    fixed-ratio board); below that they flow in 2 columns, then 1, keeping their tilts.                                              */
 
 .zwc-note-taker.nt-sec {
-  position: relative; color: #1b1b1f; overflow-x: clip; overflow-y: visible; padding: 6em 0 7em;
+  position: relative; color: #1b1b1f; overflow-x: clip; overflow-y: visible; padding: 6em 0 4.5em;
   background-color: #fbfdff;                                   /* graph paper: 30px squares, 2px blue-grey lines (measured from the reference) */
   background-image: linear-gradient(#c5d7ec 2px, transparent 2px), linear-gradient(90deg, #c5d7ec 2px, transparent 2px);
   background-size: 30px 30px; background-position: -1px -1px;
@@ -16,10 +16,11 @@
 }
 .nt-sec .zwc-page-title p { color: #3c3c46; }
 
-.nt-wrap { container: nt / inline-size; position: relative; max-width: 1180px; margin: 0 auto; }
+.nt-sec .content-wrap { max-width: none; }                       /* the board may grow past the page's usual 1280px column ... */
+.nt-wrap { container: nt / inline-size; position: relative; max-width: max(1180px, min(1440px, calc(100vw - 96px))); margin: 0 auto; }   /* ... up to 1440px on big screens: the polaroids scale with it */
 
 /* ---------- the board: the reference picture is 1510 x 958 here, everything below is a percentage of it ---------- */
-.nt-board { position: relative; list-style: none; padding: 0; margin: clamp(90px, 11.5cqw, 136px) 0 0; aspect-ratio: 1510 / 958; }   /* room above for the bubbles of the top row */
+.nt-board { position: relative; list-style: none; padding: 0; margin: clamp(0px, 1cqw, 14px) 0 0; aspect-ratio: 1510 / 958; }   /* the board's own top 10% is empty already; a bubble that needs more room is moved by the script */
 .nt-board::before {                                              /* crayon doodles from the reference, in their original places */
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: url(../images/notetakers/doodles.webp) 0 0 / 100% 100% no-repeat;
@@ -108,7 +109,7 @@
 
 /* ---------- below 1000px: 2 columns, then 1 ---------- */
 @container nt (max-width: 999px) {
-  .nt-board { aspect-ratio: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 64px 12px; margin-top: 70px; padding-bottom: 20px; }
+  .nt-board { aspect-ratio: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 64px 12px; margin-top: 44px; padding-bottom: 20px; }
   .nt-board::before { display: none; }
   .nt-card { position: relative; left: auto; top: auto; translate: none; width: min(270px, 88%); justify-self: center; }
   .nt-card:nth-child(5) { grid-column: 1 / -1; }
