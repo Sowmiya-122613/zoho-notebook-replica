@@ -266,15 +266,15 @@
     T(sid, 'tx', [[tin, 0], [tp, 14, 'o'], [ps, 14], [pe, dx, 'i']]);
     T(sid, 'ty', [[tin, 0], [tp, 12, 'o'], [ps, 12], [pe, dy, 'i']]);
 
-    // the card: it pops out of the book-facing edge of its side as the icon appears, and is completely gone (faded and shrunk
-    // back towards the book) before the next icon's card starts to pop, so two cards are never on screen together. The last
-    // card leaves before the icons are pulled in.
+    // the card: it pops out of the book-facing edge of its side as the icon appears, and has faded and shrunk back towards the
+    // book by the moment the next icon's card starts to pop, so the hand-over is seamless and two cards are never on screen
+    // together (the render loop also enforces it, see 'lead'). The last card leaves before the icons are pulled in.
     var spot = 'spot-' + key;
     var kx = SIDE(i) === 'l' ? 1 : -1;                          // towards the book
     var cs = tin + .1;
     var last = i + 1 >= FEATS.length;
     var nextCs = 3.7 + .9 * (i + 1) + .1;                       // when the next card starts to pop
-    var out = last ? 14.2 : nextCs - .27, olen = last ? .45 : .2;   // gone .07 s before the next one starts
+    var out = last ? 14.2 : nextCs - .18, olen = last ? .45 : .18;  // gone exactly as the next one starts to pop
     T(spot, 'op', [[cs, 0], [cs + .2, 1, 'o'], [out, 1], [out + olen, 0]]);
     T(spot, 'sc', [[cs, .5], [cs + .55, 1, 'b'], [out, 1], [out + olen, .85, 'i']]);
     T(spot, 'tx', [[cs, 50 * kx], [cs + .55, 0, 'b'], [out, 0], [out + olen, 30 * kx, 'i']]);
@@ -399,12 +399,20 @@
     var gx = (25 + 70 * Math.sin(a * Math.PI / 180) + pxs * 14).toFixed(1) + '%';
     if (gx !== lastGx) { phoneEl.style.setProperty('--gx', gx); lastGx = gx; }
 
+    // one feature card at a time: the moment a newer card has started to pop, every older one is removed
+    var lead = -1;
+    for (var k = 0; k < textIds.length; k++) {
+      var tid = textIds[k], tx2 = texts[tid];
+      if (!tx2 || tx2.static || tid.indexOf('spot-') !== 0) continue;
+      var mq = mobile && TR[tid] && TR[tid].opM ? 'M' : '';
+      if (get(tid, 'op' + mq, t, 1) > .01) lead = k;
+    }
     for (var k = 0; k < textIds.length; k++) {
       var tid = textIds[k], tx2 = texts[tid];
       if (!tx2 || tx2.static) continue;
       var mv = mobile && TR[tid] && TR[tid].opM;      // phone-only variants of the tracks (opM, tyM, scM...), where there are any
       var q = mv ? 'M' : '';
-      var o = get(tid, 'op' + q, t, 1);
+      var o = (k < lead && tid.indexOf('spot-') === 0) ? 0 : get(tid, 'op' + q, t, 1);
       var v = o > .01;
       if (shown[tid] !== v) { tx2.wrap.style.visibility = v ? 'visible' : 'hidden'; shown[tid] = v; }
       if (!v) continue;
