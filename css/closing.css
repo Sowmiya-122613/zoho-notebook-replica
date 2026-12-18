@@ -1,0 +1,51 @@
+/* The two closing sections of scroll3d.html, "Some love from our users around the world" and "Frequently asked questions?", in the page's own light
+   palette (they were the dark navy #18232f of the original site, the only dark band between the story and the footer). Loaded by scroll3d.html only,
+   so index.html keeps the original look.
+   Colours all come from this page: the paper off-white (#fbfdff, the polaroid section's), the light blue (--secondary-color, #edf8ff, the Organize and
+   pinboard sections'), white cards with the pinboard page's soft two-layer shadow, black headings, the pinboard text ink (#1b1b1f / #2a2a30), the link blue
+   (#1D57C8, the pinboard's focus colour) and the story's pastel tones (css/scroll3d.css .tone-N: a tint for the card, the full colour for the top bar). */
+
+/* ---------- testimonials: off-white paper, a pastel note per testimonial ---------- */
+.zwc-main-sec.zwc-testimonial { background: #fbfdff; color: #1b1b1f; }
+.zwc-testimonial h2 { color: #000; }
+
+.zwc-testimonial .zwc-testi-inner .slick-list { padding: 4px 0 40px; margin-bottom: -26px; }   /* room for the cards' shadow inside the carousel's clip */
+.zwc-testimonial .zwc-testi-card {
+  background: var(--bg, #fff); color: #1b1b1f;
+  box-shadow: inset 0 6px 0 var(--ac, #c5d7ec), 0 1px 0 rgba(30, 50, 80, .05), 0 18px 32px -14px rgba(30, 50, 90, .30), 0 3px 8px rgba(30, 50, 90, .10);
+}
+.zwc-testimonial .zwc-testi-card p { color: #1b1b1f; }
+.zwc-testimonial .quote svg { filter: none; opacity: .16; }                                    /* the quote mark was white at 10% for the dark band */
+.zwc-testimonial .zwc-customer-name { color: #2a2a30; }
+.zwc-testimonial .zwc-customer-name strong { color: #000; }
+.zwc-testimonial .zwc-testi-card .zwc-customer-img { box-shadow: 0 0 0 2px #fff; }
+.zwc-testimonial a.zwc-watch-video { color: #1D57C8; }
+.zwc-testimonial a.zwc-watch-video:focus-visible { outline: 2px solid #1D57C8; outline-offset: 3px; border-radius: 3px; }
+
+/* "Read more user stories": the original's light-blue link colour is too faint on the paper (about 3 : 1), so the page's link blue, arrow included */
+.zwc-testimonial .btn-read { color: #1D57C8; }
+.zwc-testimonial a.btn-read:before { background: #1D57C8; }
+.zwc-testimonial a.btn-read:after { border-top-color: #1D57C8; border-right-color: #1D57C8; }
+
+/* the previous / next buttons: black outline and arrow instead of white */
+.zwc-testimonial .slick-next, .zwc-testimonial .slick-prev { border-color: #000; }
+.zwc-testimonial .slick-prev:before, .zwc-testimonial .slick-next:before { border-left-color: #000; border-bottom-color: #000; }
+.zwc-testimonial .slick-prev:after, .zwc-testimonial .slick-next:after { background: #000; }
+.zwc-testimonial .slick-next:focus-visible, .zwc-testimonial .slick-prev:focus-visible { outline: 2px solid #1D57C8; outline-offset: 3px; }
+
+/* ---------- FAQ: light blue, a white card per question ---------- */
+.zwc-nb-faq-wrap { background: var(--secondary-color); color: #000; }
+.zwc-nb-faq-wrap h2 { color: #000; }
+.zwc-nb-faq-wrap .zwc-faq-content {
+  background: #fff; border-radius: 14px;
+  box-shadow: 0 1px 0 rgba(30, 50, 80, .05), 0 14px 28px -14px rgba(30, 50, 90, .28), 0 3px 8px rgba(30, 50, 90, .08);
+}
+.zwc-nb-faq-wrap .zwc-faq-content h3 { color: #000; border-radius: 14px; }
+.zwc-nb-faq-wrap .zwc-faq-content h3:focus-visible { outline: 2px solid #1D57C8; outline-offset: -2px; }
+.zwc-nb-faq-wrap .zwc-faq-details p { color: #2a2a30; }
+.zwc-nb-faq-wrap .zwc-faq-details a { color: #1D57C8; text-decoration: underline; text-underline-offset: 2px; }
+/* the + / - button: light blue with a black sign; filled black with a white sign while the question is open */
+.zwc-nb-faq-wrap .zwc-faq-content h3 span.zwc-faq-arrow { background: var(--secondary-color); }
+.zwc-nb-faq-wrap .zwc-faq-content .zwc-faq-arrow::after, .zwc-nb-faq-wrap .zwc-faq-content .zwc-faq-arrow::before { background: #000; }
+.zwc-nb-faq-wrap .zwc-faq-content.active span.zwc-faq-arrow { background: #000; }
+.zwc-nb-faq-wrap .zwc-faq-content.active .zwc-faq-arrow::after, .zwc-nb-faq-wrap .zwc-faq-content.active .zwc-faq-arrow::before { background: #fff; }
