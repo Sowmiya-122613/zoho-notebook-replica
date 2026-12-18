@@ -43,13 +43,17 @@
     var dx = left < 4 ? 4 - left : right > vw - 4 ? (vw - 4) - right : 0;
     // Not enough room above the head (the card is near the top of the window), so the bubble would be pushed down by --dy. In the scattered layout that
     // puts it on the face of the person it belongs to; there it moves to the side instead, far enough for its body to clear the head and hair, tail towards them.
-    // A card with several people (data-group) has faces all over it, so there the tail's tip goes just outside the card's edge: the bubble sits right
-    // beside the card, pointing at it, and only the rim of its body reaches over the card's corner.
+    // A card with several people (data-group) has faces all over it, so there the bubble sits right beside the card, tail towards it, and only its body's
+    // rim reaches over the card's corner (the frame and backdrop: the faces start further in), as far as data-reach times the card's width (8% unless the
+    // card says otherwise: 0 where a face runs to the card's edge). The tail's tip is then the rest of the way (it is a fixed distance inside the body's
+    // edge) from the card, as near as it can be without covering a face; the opened polaroid sticks out about 6px past its box, hence the + 6.
     if (dy > 14 && !scroll && wrap.clientWidth >= 1000) {
       var flipped = b.classList.contains('is-flip'), bw = b.offsetWidth, tip = parseFloat(getComputedStyle(b).getPropertyValue('--tip')) || 0;
       var bl = r.left + b.offsetLeft, tipX = flipped ? bl + bw - tip * bw : bl + tip * bw;      // the tail's tip is on the head
       var half = r.width * .18 + 8;                                                              // half the head and hair, with a little air
-      var side = card.hasAttribute('data-group') ? (flipped ? (r.left - 10) - tipX : (r.right + 10) - tipX)     // tip just outside the card
+      var reach = parseFloat(card.getAttribute('data-reach')); if (isNaN(reach)) reach = .08;
+      var gap = Math.max(10, tip * bw - r.width * reach + 6);                                    // tip to card box, for a group card
+      var side = card.hasAttribute('data-group') ? (flipped ? (r.left - gap) - tipX : (r.right + gap) - tipX)
         : flipped ? (tipX - half) - right : (tipX + half) - left;                                 // body wholly to the left (tail on its right) / to the right
       dx = flipped ? Math.max(side, 4 - left) : Math.min(side, (vw - 4) - right);               // as far as the window allows, if the side is short of room
     }

@@ -57,6 +57,13 @@
   filter: drop-shadow(0 6px 5px rgba(28, 40, 66, .22)) drop-shadow(0 26px 26px rgba(28, 40, 66, .20));
 }
 
+/* The section now ends the light part of the page (the Organize block moved above it, so what follows is the dark testimonials band). page.css gives it no
+   bottom padding below 992px, which suited a neighbour of the same colour: the white card then sat straight on the dark band, its rounded corners showing
+   light-blue slivers (768) and, as a full-width white band on phones, the paper's shadow cut off. So keep the room the desktop layout has: the light-blue
+   band under the card (tablet), and white under the ruled page (phones, where the section is one white band). */
+@media screen and (min-width: 768px) and (max-width: 991px) { .zwc-main-sec.zwc-ctn-main { padding-bottom: 4em; } }
+@media screen and (max-width: 767px) { .zwc-main-sec.zwc-ctn-main .content-wrap { padding-bottom: 44px; } }
+
 /* ---------- the text on a note ---------- */
 .pin-text { position: absolute; inset: 14% 9% 6% 10%; display: flex; flex-direction: column; align-items: flex-start; color: #1b1b1f; }
 .pin-head { display: flex; align-items: center; gap: 4px; }
@@ -66,6 +73,11 @@
 .pin-text p { margin: 6px 0 0; font-size: 14px; line-height: 1.36; color: #2a2a30; }
 .pin-text a.btn-read { margin-top: auto; padding-top: 6px; color: #111; font-family: var(--zf-primary-medium); font-size: 15px; }
 .pin-text a.btn-read:focus-visible { outline: 2px solid #1D57C8; outline-offset: 4px; border-radius: 3px; }
+/* The pink (Text, 1st) note's photo was taken crooked: the paper itself is tilted about 5.8 degrees inside its picture (top, bottom, left and right edges
+   all measure 5.3-6.0; the other six are within 1 degree of straight), while the text sat level in the picture, so its lines ran at a different angle
+   from the paper's edges. Turn the text block with the paper, about the paper's centre (about 49% / 45% across the text block at every width, whatever
+   its insets); it stays inside the paper, which is the picture's box turned by the same angle. */
+.pin-note:nth-child(1) .pin-text { rotate: -5.8deg; transform-origin: 49% 45%; }
 /* The blue (Audio, 3rd) note has its lower-left corner peeled: from ~83% down the paper starts at 16-19% of the width, but the text starts at 11%, so
    "Read more" hung off the paper. End the text block at 82% of the note (the notch starts at ~83% and "Read more" has no descenders), and start it
    a little higher (12%) so the 4-5 line paragraph still fits in the 3-column layout, where the notes are smallest. Higher specificity than the
