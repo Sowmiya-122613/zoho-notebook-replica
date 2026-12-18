@@ -47,12 +47,12 @@
     // rim reaches over the card's corner (the frame and backdrop: the faces start further in), as far as data-reach times the card's width (8% unless the
     // card says otherwise: 0 where a face runs to the card's edge). The tail's tip is then the rest of the way (it is a fixed distance inside the body's
     // edge) from the card, as near as it can be without covering a face; the opened polaroid sticks out about 6px past its box, hence the + 6.
-    // data-side="left" or "right" (Journal opens left, Research Works right): the bubble always opens beside the polaroid, in the empty space to that side, instead
+    // data-side="left" or "right" (Journal opens left, Research Works right), when the board is 1150px or wider: the bubble opens beside the polaroid, in the empty space to that side, instead
     // of above the head (where it lay over the polaroid above). A left one is the mirrored bubble (tail at its lower right), a right one is not. The tail's tip stays a
     // little way from the card's edge, as for a group card, and the bubble is lowered so that its tip is data-drop (half, unless the card says otherwise) of the way
     // down the polaroid. Nothing there needs the page to scroll, so a tap lowers it the same way.
     var sideAttr = card.getAttribute('data-side'), mirrored = b.classList.contains('is-flip');
-    var sideOn = wrap.clientWidth >= 1000 && ((sideAttr === 'left' && mirrored) || (sideAttr === 'right' && !mirrored));
+    var sideOn = wrap.clientWidth >= 1150 && ((sideAttr === 'left' && mirrored) || (sideAttr === 'right' && !mirrored));   // narrower than this (a window under about 1280px) the empty strips at the sides are too thin: the bubble would lie over its own polaroid, and Research Works' over Teams' caption
     if (sideOn) {
       var sbw = b.offsetWidth, stip = parseFloat(getComputedStyle(b).getPropertyValue('--tip')) || 0;
       var sreach = parseFloat(card.getAttribute('data-reach')); if (isNaN(sreach)) sreach = .08;
