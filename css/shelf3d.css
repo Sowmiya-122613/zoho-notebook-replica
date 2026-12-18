@@ -9,7 +9,7 @@
   --depth: 4px;                       /* gap between the slab's layers; 14 layers = 56 px of shelf depth */
   --rx: -3deg; --ry: -20deg; --px: 0deg; --py: 0deg; --shx: 0px;
   position: relative; aspect-ratio: 1006 / 992; margin: 0 auto;
-  width: min(480px, 100%, max(280px, calc((100svh - 180px) * 1.014)));        /* never taller than the window */
+  width: min(418px, 100%, max(244px, calc((100svh - 180px) * 1.014)));        /* never taller than the window; 13% smaller than the first cut, which read heavy */
   perspective: 1500px; perspective-origin: 50% 40%;
 }
 .s3d-shelf-card {
@@ -37,7 +37,7 @@
 @media (max-width: 991px) {
   .zwc-feature.s3d-organize-sec .zwc-main-block-ctn .content-wrap .zwc-block-flex { padding-top: 64px; padding-bottom: 10px; }
   .zwc-organize-main { margin-bottom: 20px; }
-  .s3d-shelf { width: min(400px, 84vw, max(260px, calc((100svh - 180px) * 1.014))); perspective: 1200px; --depth: 3px; }
+  .s3d-shelf { width: min(348px, 73vw, max(226px, calc((100svh - 180px) * 1.014))); perspective: 1200px; --depth: 3px; }
 }
 @media (max-width: 480px) {
   .s3d-shelf { --ry: -16deg; }

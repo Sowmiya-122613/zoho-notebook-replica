@@ -7,7 +7,7 @@
 .zwc-note-taker.nt-sec {
   position: relative; color: #1b1b1f; overflow-x: clip; overflow-y: visible; padding: 6em 0 4.5em;
   background-color: #fbfdff;                                   /* graph paper: 30px squares, 2px blue-grey lines (measured from the reference) */
-  background-image: linear-gradient(#c5d7ec 2px, transparent 2px), linear-gradient(90deg, #c5d7ec 2px, transparent 2px);
+  background-image: linear-gradient(#e0eaf6 2px, transparent 2px), linear-gradient(90deg, #e0eaf6 2px, transparent 2px);   /* #c5d7ec at half strength on the paper (#e0eaf6, opaque so the lines do not double up where they cross) */
   background-size: 30px 30px; background-position: -1px -1px;
 }
 .nt-sec .zwc-page-title { position: relative; z-index: 2; }

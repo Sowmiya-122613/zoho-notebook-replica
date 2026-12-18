@@ -47,7 +47,22 @@
     // rim reaches over the card's corner (the frame and backdrop: the faces start further in), as far as data-reach times the card's width (8% unless the
     // card says otherwise: 0 where a face runs to the card's edge). The tail's tip is then the rest of the way (it is a fixed distance inside the body's
     // edge) from the card, as near as it can be without covering a face; the opened polaroid sticks out about 6px past its box, hence the + 6.
-    if (dy > 14 && !scroll && wrap.clientWidth >= 1000) {
+    // data-side="left" or "right" (Journal opens left, Research Works right): the bubble always opens beside the polaroid, in the empty space to that side, instead
+    // of above the head (where it lay over the polaroid above). A left one is the mirrored bubble (tail at its lower right), a right one is not. The tail's tip stays a
+    // little way from the card's edge, as for a group card, and the bubble is lowered so that its tip is data-drop (half, unless the card says otherwise) of the way
+    // down the polaroid. Nothing there needs the page to scroll, so a tap lowers it the same way.
+    var sideAttr = card.getAttribute('data-side'), mirrored = b.classList.contains('is-flip');
+    var sideOn = wrap.clientWidth >= 1000 && ((sideAttr === 'left' && mirrored) || (sideAttr === 'right' && !mirrored));
+    if (sideOn) {
+      var sbw = b.offsetWidth, stip = parseFloat(getComputedStyle(b).getPropertyValue('--tip')) || 0;
+      var sreach = parseFloat(card.getAttribute('data-reach')); if (isNaN(sreach)) sreach = .08;
+      var sdrop = parseFloat(card.getAttribute('data-drop')); if (isNaN(sdrop)) sdrop = .5;
+      var sgap = Math.max(10, stip * sbw - r.width * sreach + 6);
+      if (mirrored) dx = Math.max((r.left - sgap) - (r.left + b.offsetLeft + sbw - stip * sbw), 4 - left);          // tip to the left of the card, as far left as the window allows
+      else dx = Math.min((r.right + sgap) - (r.left + b.offsetLeft + stip * sbw), (vw - 4) - right);               // tip to the right of the card, as far right as the window allows
+      var stipY = r.top + b.offsetTop + b.offsetHeight;                                          // the tip is the bubble's lowest point
+      dy = Math.max((r.top + sdrop * r.height) - stipY, topSafe() - top);                       // never up under the sticky header
+    } else if (dy > 14 && !scroll && wrap.clientWidth >= 1000) {
       var flipped = b.classList.contains('is-flip'), bw = b.offsetWidth, tip = parseFloat(getComputedStyle(b).getPropertyValue('--tip')) || 0;
       var bl = r.left + b.offsetLeft, tipX = flipped ? bl + bw - tip * bw : bl + tip * bw;      // the tail's tip is on the head
       var half = r.width * .18 + 8;                                                              // half the head and hair, with a little air
@@ -57,7 +72,7 @@
         : flipped ? (tipX - half) - right : (tipX + half) - left;                                 // body wholly to the left (tail on its right) / to the right
       dx = flipped ? Math.max(side, 4 - left) : Math.min(side, (vw - 4) - right);               // as far as the window allows, if the side is short of room
     }
-    if (dy && scroll) window.scrollBy({ top: -Math.round(dy), behavior: reduce ? 'auto' : 'smooth' });
+    if (dy && scroll && !sideOn) window.scrollBy({ top: -Math.round(dy), behavior: reduce ? 'auto' : 'smooth' });
     else if (dy) b.style.setProperty('--dy', Math.round(dy) + 'px');
     if (dx) b.style.setProperty('--dx', Math.round(dx) + 'px');
   }
