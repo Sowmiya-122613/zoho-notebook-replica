@@ -35,6 +35,33 @@
 .zwc-testimonial .slick-prev:after, .zwc-testimonial .slick-next:after { background: #000; }
 .zwc-testimonial .slick-next:focus-visible, .zwc-testimonial .slick-prev:focus-visible { outline: 2px solid #1D57C8; outline-offset: 3px; }
 
+/* one screen: the heading, the arrows and the whole card. The section was 1143px tall at 1505 wide (cards forced to 600px, a 60px heading, a row of its own for
+   the arrows), so after the nav's "Testimonials" the cards ran off the bottom of a laptop screen. From 768px wide the cards are as tall as their longest text
+   (the track is a flex row, so the three still match), the arrows sit on the heading's row, and the heading, the top gap, the card padding and the quote text
+   take the screen's height into account (never below 38px / 24px / 14px). Phones (under 768px) keep the original stacked layout, where slick sizes the list
+   to the card in view. */
+@media (min-width: 768px) {
+  .zwc-main-sec.zwc-testimonial { padding-top: clamp(72px, 10vh, 119px); }
+  .zwc-testimonial h2 { margin-bottom: 12px; }
+  .zwc-testimonial .zwc-testi-inner { padding-top: 0; }
+  .zwc-testimonial .slick-prev, .zwc-testimonial .slick-next { top: -48px; }             /* 768 to 991px: a two-line heading */
+  .zwc-testimonial .zwc-testi-inner .slick-track { display: flex; }
+  .zwc-testimonial .zwc-testi-inner .slick-slide { display: flex; float: none; height: auto; }
+  .zwc-testimonial .zwc-testi-card { flex: 1 1 auto; min-height: 0; padding: clamp(24px, 4vh, 40px) clamp(24px, 2.7vw, 40px); }
+  .zwc-testimonial .zwc-testi-card p { font-size: clamp(14px, min(1.5vw, 2.2vh), 17px); line-height: 1.5; }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+  .zwc-testimonial .zwc-testi-card p { font-size: clamp(14px, 2.2vh, 17px); }                 /* two columns, wide cards: the screen's height alone decides */
+}
+@media (min-width: 992px) {
+  .zwc-testimonial .slick-prev, .zwc-testimonial .slick-next { top: -31px; }             /* 992 to 1199px: the heading fits on one line */
+}
+@media (min-width: 1200px) {
+  .zwc-testimonial { --testi-fs: clamp(38px, 5.4vh, 60px); }                          /* two lines at 1.1: the arrows centre on them */
+  .zwc-testimonial h2 { font-size: var(--testi-fs); }
+  .zwc-testimonial .slick-prev, .zwc-testimonial .slick-next { top: calc(-12px - 1.1 * var(--testi-fs)); }
+}
+
 /* ---------- FAQ: light blue, a white card per question ---------- */
 .zwc-nb-faq-wrap { background: var(--secondary-color); color: #000; }
 .zwc-nb-faq-wrap h2 { color: #000; }
