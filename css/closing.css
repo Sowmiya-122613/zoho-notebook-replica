@@ -62,7 +62,7 @@
   .zwc-testimonial .slick-prev, .zwc-testimonial .slick-next { top: calc(-12px - 1.1 * var(--testi-fs)); }
 }
 
-/* ---------- FAQ: light blue, a white card per question, the cards scattered around the heading ---------- */
+/* ---------- FAQ: light blue, a white card per question ---------- */
 .zwc-nb-faq-wrap { background: var(--secondary-color); color: #000; }
 .zwc-nb-faq-wrap h2 { color: #000; }
 .zwc-nb-faq-wrap .zwc-faq-content {
@@ -73,45 +73,6 @@
 .zwc-nb-faq-wrap .zwc-faq-content h3:focus-visible { outline: 2px solid #1D57C8; outline-offset: -2px; }
 .zwc-nb-faq-wrap .zwc-faq-details p { color: #2a2a30; }
 .zwc-nb-faq-wrap .zwc-faq-details a { color: #1D57C8; text-decoration: underline; text-underline-offset: 2px; }
-/* the questions as separate cards laid out loosely around the heading, as in the sketch (three, three with the heading in the middle, three, two, one), instead of
-   one tall column. .zwc-faq-main stops being a box (display: contents), so the heading and the eleven cards are cells of one grid on .content-wrap; the markup is
-   the original's, and js/page.js still opens one answer at a time (it slides the answer down inside the card, so the row grows and the cards below move).
-   Every card starts closed so the eleven boxes read alike. Below 992px: two columns (the heading across the top, the last card centred), below 640px one. */
-.zwc-nb-faq-wrap { --con-padding: 20px 62px 20px 22px; }                                 /* the card's question padding: room on the right for the + button */
-.zwc-nb-faq-wrap .content-wrap { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; max-width: 1120px; }
-.zwc-nb-faq-wrap .zwc-faq-main { display: contents; }
-.zwc-nb-faq-wrap h2 { margin: 0 0 10px; }
-.zwc-nb-faq-wrap .zwc-faq-content { margin: 0; }
-.zwc-nb-faq-wrap .zwc-faq-content h3 { display: flex; align-items: center; min-height: 88px; box-sizing: border-box; font-size: 17px; line-height: 1.35; }   /* closed cards all as tall as two lines */
-.zwc-nb-faq-wrap .zwc-faq-content h3 span.zwc-faq-arrow { right: 16px; width: 30px; height: 30px; }
-.zwc-nb-faq-wrap .zwc-faq-details { padding: 0 22px 22px; }
-.zwc-nb-faq-wrap .zwc-faq-details p { font-size: 15.5px; line-height: 1.6; }
-.zwc-nb-faq-wrap .zwc-faq-details p + p { margin-top: 8px; }
-@media (min-width: 640px) {
-  .zwc-nb-faq-wrap .content-wrap { grid-template-columns: 1fr 1fr; gap: 16px; }
-  .zwc-nb-faq-wrap h2 { grid-column: 1 / -1; margin-bottom: 14px; }
-  .zwc-nb-faq-wrap .zwc-faq-content:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
-  .zwc-nb-faq-wrap .zwc-faq-content h3 { min-height: 112px; }                        /* closed cards all as tall as three lines, so the ones in a row match */
-}
-@media (min-width: 992px) {
-  .zwc-nb-faq-wrap .content-wrap { grid-template-columns: repeat(24, 1fr); gap: 20px; }
-  .zwc-nb-faq-wrap h2 { grid-column: 9 / span 8; grid-row: 2; align-self: center; margin: 0; font-size: clamp(32px, 2.9vw, 40px); line-height: 1.12; }
-  .zwc-nb-faq-wrap .zwc-faq-content:last-child { width: auto; justify-self: stretch; }
-  /* every card the same width (a third of the row, 8 of the 24 columns) and the same 20px gap both ways: three columns, the heading in the middle of the
-     second row, then the last three cards stacked as a pyramid (two under the seams, one in the middle) */
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(1)  { grid-column: 1 / span 8;  grid-row: 1; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(2)  { grid-column: 9 / span 8;  grid-row: 1; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(3)  { grid-column: 17 / span 8; grid-row: 1; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(4)  { grid-column: 1 / span 8;  grid-row: 2; align-self: center; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(5)  { grid-column: 17 / span 8; grid-row: 2; align-self: center; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(6)  { grid-column: 1 / span 8;  grid-row: 3; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(7)  { grid-column: 9 / span 8;  grid-row: 3; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(8)  { grid-column: 17 / span 8; grid-row: 3; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(9)  { grid-column: 5 / span 8;  grid-row: 4; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(10) { grid-column: 13 / span 8; grid-row: 4; }
-  .zwc-nb-faq-wrap .zwc-faq-content:nth-child(11) { grid-column: 9 / span 8;  grid-row: 5; }
-}
-.zwc-nb-faq-wrap .zwc-faq-content.active h3:focus-visible { margin-bottom: 0; }    /* page.css adds 20px under a focused open question, which opened a gap on Enter / Space */
 /* the + / - button: light blue with a black sign; filled black with a white sign while the question is open */
 .zwc-nb-faq-wrap .zwc-faq-content h3 span.zwc-faq-arrow { background: var(--secondary-color); }
 .zwc-nb-faq-wrap .zwc-faq-content .zwc-faq-arrow::after, .zwc-nb-faq-wrap .zwc-faq-content .zwc-faq-arrow::before { background: #000; }
