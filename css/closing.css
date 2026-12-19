@@ -62,7 +62,7 @@
   .zwc-testimonial .slick-prev, .zwc-testimonial .slick-next { top: calc(-12px - 1.1 * var(--testi-fs)); }
 }
 
-/* ---------- FAQ: light blue, a white card per question ---------- */
+/* ---------- FAQ: light blue, a white card per question, the heading on the left ---------- */
 .zwc-nb-faq-wrap { background: var(--secondary-color); color: #000; }
 .zwc-nb-faq-wrap h2 { color: #000; }
 .zwc-nb-faq-wrap .zwc-faq-content {
@@ -78,3 +78,34 @@
 .zwc-nb-faq-wrap .zwc-faq-content .zwc-faq-arrow::after, .zwc-nb-faq-wrap .zwc-faq-content .zwc-faq-arrow::before { background: #000; }
 .zwc-nb-faq-wrap .zwc-faq-content.active span.zwc-faq-arrow { background: #000; }
 .zwc-nb-faq-wrap .zwc-faq-content.active .zwc-faq-arrow::after, .zwc-nb-faq-wrap .zwc-faq-content.active .zwc-faq-arrow::before { background: #fff; }
+
+/* FAQ layout (from a sketch): the heading on the left, the nine questions as a 3 x 3 grid on the right. Below 1200px the heading goes on top, with the
+   cards in two columns (the last one centred), and below 768px in one column (the site's own tablet and phone breakpoints). Every closed card is the same height, so the ones in a row match. */
+.zwc-nb-faq-wrap { --con-padding: 20px 62px 20px 22px; }                                  /* the question's padding: room on the right for the + button */
+.zwc-nb-faq-wrap .content-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 1200px; }
+.zwc-nb-faq-wrap h2 { margin: 0; }
+.zwc-nb-faq-wrap .zwc-faq-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; margin: 0; max-width: none; }
+.zwc-nb-faq-wrap .zwc-faq-content { margin: 0; }
+.zwc-nb-faq-wrap .zwc-faq-content h3 { display: flex; align-items: center; min-height: 88px; box-sizing: border-box; font-size: 17px; line-height: 1.35; }
+.zwc-nb-faq-wrap .zwc-faq-content h3 span.zwc-faq-arrow { right: 16px; width: 30px; height: 30px; }
+.zwc-nb-faq-wrap .zwc-faq-details { padding: 0 22px 22px; }
+.zwc-nb-faq-wrap .zwc-faq-details p { font-size: 15.5px; line-height: 1.6; }
+.zwc-nb-faq-wrap .zwc-faq-details p + p { margin-top: 8px; }
+@media (min-width: 768px) {
+  .zwc-nb-faq-wrap .zwc-faq-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .zwc-nb-faq-wrap .zwc-faq-content:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
+  .zwc-nb-faq-wrap .zwc-faq-content h3 { min-height: 112px; }
+}
+@media (min-width: 1200px) {
+  .zwc-nb-faq-wrap { --con-padding: 18px 54px 18px 20px; }
+  .zwc-nb-faq-wrap .content-wrap { grid-template-columns: minmax(190px, 22%) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 56px); align-items: start; }
+  .zwc-nb-faq-wrap h2 { text-align: left; font-size: clamp(32px, 3vw, 44px); line-height: 1.12; }
+  .zwc-nb-faq-wrap .zwc-faq-main { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .zwc-nb-faq-wrap .zwc-faq-content:last-child { grid-column: auto; justify-self: stretch; width: auto; }
+  .zwc-nb-faq-wrap .zwc-faq-content h3 { min-height: 112px; font-size: 16px; }
+  .zwc-nb-faq-wrap .zwc-faq-content h3 span.zwc-faq-arrow { right: 14px; }
+  .zwc-nb-faq-wrap .zwc-faq-details { padding: 0 20px 20px; }
+  .zwc-nb-faq-wrap .zwc-faq-details p { font-size: 15px; }
+}
+@media (min-width: 1200px) and (max-width: 1279px) { .zwc-nb-faq-wrap .zwc-faq-content h3 { min-height: 124px; } }   /* the narrowest cards wrap the longest question to four lines (a 17px scrollbar narrows them further, hence the margin up to 1279) */
+.zwc-nb-faq-wrap .zwc-faq-content.active h3:focus-visible { margin-bottom: 0; }    /* page.css adds 20px under a focused open question, which opened a gap on Enter / Space */
