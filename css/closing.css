@@ -62,19 +62,19 @@
   .zwc-testimonial .slick-prev, .zwc-testimonial .slick-next { top: calc(-12px - 1.1 * var(--testi-fs)); }
 }
 
-/* ---------- FAQ: light blue, a white card per question, the heading on the left ---------- */
+/* ---------- FAQ: light blue, a pastel card per question (the story's tone-N: coral, butter, sky, lavender in turn), the heading on the left ---------- */
 .zwc-nb-faq-wrap { background: var(--secondary-color); color: #000; }
 .zwc-nb-faq-wrap h2 { color: #000; }
 .zwc-nb-faq-wrap .zwc-faq-content {
-  background: #fff; border-radius: 14px;
+  background: var(--bg, #fff); border-radius: 14px;
   box-shadow: 0 1px 0 rgba(30, 50, 80, .05), 0 14px 28px -14px rgba(30, 50, 90, .28), 0 3px 8px rgba(30, 50, 90, .08);
 }
 .zwc-nb-faq-wrap .zwc-faq-content h3 { color: #000; border-radius: 14px; }
 .zwc-nb-faq-wrap .zwc-faq-content h3:focus-visible { outline: 2px solid #1D57C8; outline-offset: -2px; }
 .zwc-nb-faq-wrap .zwc-faq-details p { color: #2a2a30; }
 .zwc-nb-faq-wrap .zwc-faq-details a { color: #1D57C8; text-decoration: underline; text-underline-offset: 2px; }
-/* the + / - button: light blue with a black sign; filled black with a white sign while the question is open */
-.zwc-nb-faq-wrap .zwc-faq-content h3 span.zwc-faq-arrow { background: var(--secondary-color); }
+/* the + / - button: white with a black sign (on the pastel cards); filled black with a white sign while the question is open */
+.zwc-nb-faq-wrap .zwc-faq-content h3 span.zwc-faq-arrow { background: #fff; }
 .zwc-nb-faq-wrap .zwc-faq-content .zwc-faq-arrow::after, .zwc-nb-faq-wrap .zwc-faq-content .zwc-faq-arrow::before { background: #000; }
 .zwc-nb-faq-wrap .zwc-faq-content.active span.zwc-faq-arrow { background: #000; }
 .zwc-nb-faq-wrap .zwc-faq-content.active .zwc-faq-arrow::after, .zwc-nb-faq-wrap .zwc-faq-content.active .zwc-faq-arrow::before { background: #fff; }
