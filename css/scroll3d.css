@@ -270,8 +270,13 @@
 .pscreen { position: absolute; left: 9px; top: 9px; width: 212px; height: 442px; border-radius: 30px; overflow: hidden;
            background: radial-gradient(120% 60% at 20% 0%, #FFE9D3 0%, rgba(255, 233, 211, 0) 60%), linear-gradient(175deg, #FFFBF5 0%, #FCF1E4 55%, #F6E5D0 100%); }
 .pscreen > * { position: absolute; display: block; }
-.pisland { left: 83px; top: 19px; width: 64px; height: 19px; border-radius: 10px; background: #000; box-shadow: inset 0 0 0 1px #15151B; }
-.pisland::after { content: ""; position: absolute; right: 9px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2C3A66, #0A0B14 70%); }
+.pFront > * { position: absolute; display: block; }   /* the island sits beside the screen, not in it: without this it collapses and its lens lands in the corner */
+/* front camera: a pill cut-out at the top centre, the lens (ring + glint) on its right, a faint sensor on its left */
+.pisland { left: 83px; top: 21px; width: 64px; height: 19px; border-radius: 10px; background: #000; box-shadow: inset 0 0 0 1px #15151B; }
+.pisland::before { content: ""; position: absolute; left: 12px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #1D2030, #07080D 75%); }
+.pisland::after { content: ""; position: absolute; right: 9px; top: 5px; width: 9px; height: 9px; border-radius: 50%;
+                  background: radial-gradient(circle at 30% 27%, rgba(255, 255, 255, .8) 0, rgba(255, 255, 255, 0) 14%), radial-gradient(circle at 34% 30%, #6C7CCB 0, #232B5C 28%, #080A16 68%, #000 100%);
+                  box-shadow: 0 0 0 1.5px #14151D; }
 .pstat { left: 22px; right: 20px; top: 13px; height: 18px; font-family: var(--f-semi); font-size: 11px; color: #1B1B1F; }
 .pstat b { position: absolute; left: 0; top: 2px; font-weight: 400; letter-spacing: .01em; }
 .pbars { position: absolute; right: 26px; top: 4px; display: flex; gap: 1.5px; align-items: flex-end; height: 9px; }
