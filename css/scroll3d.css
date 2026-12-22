@@ -254,30 +254,26 @@
 .hinge > .eb { left: 8px; width: calc(100% - 8px); }
 .s3 > .eb { width: calc(100% - 8px); }
 
-/* ---------- phone: layered frame (real thickness), glass screen, camera back ---------- */
+/* ---------- phone: layered edge (real thickness), the screen content, and the front / back artwork on top ---------- */
 .phone { position: absolute; left: 772.5px; top: 220px; width: 230px; height: 460px; transform-style: preserve-3d; }
 .phone > * { position: absolute; display: block; }
 .phoneShadow { left: 752px; top: 668px; width: 270px; height: 46px; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 26, 70, .26), rgba(40, 26, 70, .1) 62%, rgba(40, 26, 70, 0)); transform: translateZ(-2px); }
-.pslice { inset: 0; border-radius: 38px; }
-.pbtn { width: 4px; border-radius: 2px; background: linear-gradient(90deg, #5A5666, #9A97A6); }
-.pb1 { left: -3px; top: 92px; height: 24px; }
-.pb2 { left: -3px; top: 138px; height: 40px; }
-.pb3 { left: -3px; top: 188px; height: 40px; }
-.pb4 { left: 229px; top: 150px; height: 64px; background: linear-gradient(90deg, #9A97A6, #5A5666); }
-.pFront, .pBack { inset: 0; border-radius: 38px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.pFront { transform: translateZ(11px); background: #07070A; box-shadow: inset 0 0 0 2.5px #A9A6B4, inset 0 0 0 3.5px #3E3B49, inset 0 0 0 9px #0B0B0F; }
-.pBack  { transform: translateZ(-11px) rotateY(180deg); background: linear-gradient(155deg, #4A4659 0%, #2B2835 48%, #1E1C27 100%); box-shadow: inset 0 0 0 2.5px #A9A6B4, inset 0 0 0 3.5px #3E3B49; }
-.pscreen { position: absolute; left: 9px; top: 9px; width: 212px; height: 442px; border-radius: 30px; overflow: hidden;
+.pslice { inset: 0; border-radius: 36px; }
+.pbtn { width: 4px; border-radius: 2px; background: linear-gradient(90deg, #3C4256, #8189A4); }
+.pb1 { left: -3px; top: 92px; height: 15px; }    /* action button, volume up, volume down, power: the same places as on the artwork */
+.pb2 { left: -3px; top: 121px; height: 30px; }
+.pb3 { left: -3px; top: 160px; height: 30px; }
+.pb4 { left: 229px; top: 131px; height: 50px; background: linear-gradient(90deg, #8189A4, #3C4256); }
+.pFront, .pBack { inset: 0; border-radius: 36px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pFront { transform: translateZ(11px); }
+.pBack  { transform: translateZ(-11px) rotateY(180deg); }
+.pscreen { position: absolute; left: 9px; top: 9px; width: 212px; height: 442px; border-radius: 31px; overflow: hidden;
            background: radial-gradient(120% 60% at 20% 0%, #FFE9D3 0%, rgba(255, 233, 211, 0) 60%), linear-gradient(175deg, #FFFBF5 0%, #FCF1E4 55%, #F6E5D0 100%); }
 .pscreen > * { position: absolute; display: block; }
-.pFront > * { position: absolute; display: block; }   /* the island sits beside the screen, not in it: without this it collapses and its lens lands in the corner */
-/* front camera: a pill cut-out at the top centre, the lens (ring + glint) on its right, a faint sensor on its left */
-.pisland { left: 83px; top: 21px; width: 64px; height: 19px; border-radius: 10px; background: #000; box-shadow: inset 0 0 0 1px #15151B; }
-.pisland::before { content: ""; position: absolute; left: 12px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #1D2030, #07080D 75%); }
-.pisland::after { content: ""; position: absolute; right: 9px; top: 5px; width: 9px; height: 9px; border-radius: 50%;
-                  background: radial-gradient(circle at 30% 27%, rgba(255, 255, 255, .8) 0, rgba(255, 255, 255, 0) 14%), radial-gradient(circle at 34% 30%, #6C7CCB 0, #232B5C 28%, #080A16 68%, #000 100%);
-                  box-shadow: 0 0 0 1.5px #14151D; }
-.pstat { left: 22px; right: 20px; top: 13px; height: 18px; font-family: var(--f-semi); font-size: 11px; color: #1B1B1F; }
+.pFront > *, .pBack > * { position: absolute; display: block; }
+/* the artwork: on the front the frame, bezel and camera island with a see-through screen opening (so the screen content above shows through); on the back the triple-camera back */
+.pimg { inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.pstat { left: 22px; right: 20px; top: 11px; height: 18px; font-family: var(--f-semi); font-size: 11px; color: #1B1B1F; }
 .pstat b { position: absolute; left: 0; top: 2px; font-weight: 400; letter-spacing: .01em; }
 .pbars { position: absolute; right: 26px; top: 4px; display: flex; gap: 1.5px; align-items: flex-end; height: 9px; }
 .pbars i { display: block; width: 2.5px; background: #1B1B1F; border-radius: 1px; }
@@ -287,14 +283,8 @@
 .plogo { left: 31px; top: 199px; width: 150px; height: auto; }
 .pshield { left: 64px; top: 118px; width: 84px; height: 104px; filter: drop-shadow(0 5px 6px rgba(25, 80, 35, .30)); }   /* security shield on the screen, above the logo */
 .phome { left: 71px; top: 428px; width: 70px; height: 4px; border-radius: 2px; background: rgba(27, 27, 31, .85); }
-.pgloss { inset: 0; border-radius: 30px; pointer-events: none;
+.pgloss { inset: 0; border-radius: 31px; pointer-events: none;
           background: linear-gradient(112deg, rgba(255, 255, 255, 0) calc(var(--gx, 30%) - 26%), rgba(255, 255, 255, .34) var(--gx, 30%), rgba(255, 255, 255, 0) calc(var(--gx, 30%) + 12%)); }
-.pcam { position: absolute; right: 15px; top: 15px; width: 80px; height: 80px; border-radius: 24px; background: linear-gradient(150deg, #2C2938, #17151F);
-        box-shadow: inset 0 0 0 1.5px #5D596B, 0 3px 6px rgba(0, 0, 0, .35); }
-.lens { position: absolute; width: 31px; height: 31px; border-radius: 50%;
-        background: radial-gradient(circle at 34% 30%, #8FA0E6 0, #2A3270 24%, #0B0D1C 62%, #000 100%); box-shadow: 0 0 0 3px #4C485C, 0 0 0 4px #1B1922; }
-.l1 { left: 9px; top: 9px; } .l2 { left: 9px; top: 41px; } .l3 { left: 41px; top: 25px; }
-.flash { position: absolute; right: 8px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #FFF6D8, #E7C879 60%, #8A7131); }
 
 
 /* feature icons stand up like pop-up cards: they pivot near their base, hover above the page and
