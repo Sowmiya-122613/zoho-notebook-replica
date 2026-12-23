@@ -260,11 +260,14 @@
 .phone > * { position: absolute; display: block; }
 .phoneShadow { left: 752px; top: 668px; width: 270px; height: 46px; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 26, 70, .26), rgba(40, 26, 70, .1) 62%, rgba(40, 26, 70, 0)); transform: translateZ(-2px); }
 .pslice { inset: 0; border-radius: 33px; }
-.pbtn { width: 4px; border-radius: 2px; background: linear-gradient(90deg, #333A50, #737C9A); }
+/* the side finish: graphite steel, lit from above (light at the top of the edge, dark at the bottom); the bright front and back chamfer lines come from the first and last slice */
+.pslice::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+                  background: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .05) 38%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .34) 100%); }
+.pbtn { width: 4px; border-radius: 2px; background: linear-gradient(90deg, #4a4c51, #b4b6bb 55%, #8a8c92); box-shadow: 0 0 0 .5px rgba(20, 21, 24, .55), inset 0 .6px 0 rgba(255, 255, 255, .45); }
 .pb1 { left: -3px; top: 92px; height: 15px; }    /* action button, volume up, volume down, power: the same places as on the artwork */
 .pb2 { left: -3px; top: 121px; height: 30px; }
 .pb3 { left: -3px; top: 160px; height: 30px; }
-.pb4 { left: 229px; top: 131px; height: 50px; background: linear-gradient(90deg, #737C9A, #333A50); }
+.pb4 { left: 229px; top: 131px; height: 50px; background: linear-gradient(90deg, #8a8c92, #b4b6bb 45%, #4a4c51); }
 .pFront, .pBack { inset: 0; border-radius: 36px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .pBack { border-radius: 31px; }   /* the back artwork's own corner radius */
 .pFront { transform: translateZ(11px); }
